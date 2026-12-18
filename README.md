@@ -50,9 +50,13 @@ working as usual.
 
 ## Update
 
-Blink checks for updates once a day and offers to install them; it relaunches by
-itself after updating. Choose **Check for Updates…** in the menu bar icon to check now,
-or turn automatic checks off in **Settings → General**.
+Blink checks for updates once a day, installs them and restarts by itself in about a
+second. Choose **Check for Updates…** in the menu bar icon to check now. In
+**Settings → General** you can have Blink only tell you about new versions, or turn
+the checks off.
+
+With Homebrew, Blink updates itself like other self-updating apps, so a plain
+`brew upgrade` skips it; `brew upgrade --greedy` includes it.
 
 Blink 0.1.0 has no updater: replace it once with a newer version, by downloading the
 DMG or with `brew upgrade --cask blink`.

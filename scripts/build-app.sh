@@ -34,6 +34,7 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUNDLE_ID@/$BUNDLE_ID/g" -e "s/@NAME@/$NA
 if [ "$NAME" = "Blink Dev" ]; then
     plutil -remove SUFeedURL "$APP/Contents/Info.plist"
     plutil -replace SUEnableAutomaticChecks -bool NO "$APP/Contents/Info.plist"
+    plutil -replace SUAutomaticallyUpdate -bool NO "$APP/Contents/Info.plist"
 fi
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 

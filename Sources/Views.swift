@@ -86,6 +86,14 @@ struct GeneralSettingsView: View {
                     get: { updates.automaticallyChecks },
                     set: { updates.automaticallyChecks = $0 }
                 ))
+                Toggle(isOn: Binding(
+                    get: { updates.automaticallyInstalls },
+                    set: { updates.automaticallyInstalls = $0 }
+                )) {
+                    Text("Download and install updates automatically")
+                    Text("Blink restarts by itself in about a second.")
+                }
+                .disabled(!updates.automaticallyChecks)
                 HStack {
                     Text("Version \(blinkVersion)")
                         .foregroundStyle(.secondary)

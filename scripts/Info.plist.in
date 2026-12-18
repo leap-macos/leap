@@ -28,5 +28,7 @@
     <string>gZ1g9ByGnPlylSboKdw4n5nHBPIfb7IBNQTFvcnPuzE=</string>
     <key>SUEnableAutomaticChecks</key>
     <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
 </dict>
 </plist>

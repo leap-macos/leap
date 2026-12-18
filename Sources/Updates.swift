@@ -1,13 +1,12 @@
 import Foundation
 import Sparkle
 
-final class Updates: ObservableObject {
+final class Updates: NSObject, ObservableObject, SPUUpdaterDelegate {
     static let shared = Updates()
 
     @Published private(set) var canCheck = false
 
-    private let controller = SPUStandardUpdaterController(
-        startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    private var controller: SPUStandardUpdaterController!
     private var observation: NSKeyValueObservation?
 
     private var updater: SPUUpdater { controller.updater }
@@ -22,6 +21,20 @@ final class Updates: ObservableObject {
         }
     }
 
+    var automaticallyInstalls: Bool {
+        get { updater.automaticallyDownloadsUpdates }
+        set {
+            objectWillChange.send()
+            updater.automaticallyDownloadsUpdates = newValue
+        }
+    }
+
+    private override init() {
+        super.init()
+        controller = SPUStandardUpdaterController(
+            startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil)
+    }
+
     func start() {
         guard isAvailable else { return }
         controller.startUpdater()
@@ -33,5 +46,13 @@ final class Updates: ObservableObject {
     func checkForUpdates() {
         guard canCheck else { return }
         controller.checkForUpdates(nil)
+    }
+
+    @objc(updater:willInstallUpdateOnQuit:immediateInstallationBlock:)
+    func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
+                 immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
+        log("installing Blink \(item.displayVersionString)")
+        immediateInstallHandler()
+        return true
     }
 }

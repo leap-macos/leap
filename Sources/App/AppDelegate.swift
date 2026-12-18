@@ -110,7 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let item = statusItem ?? makeStatusItem()
         guard let button = item.button else { return }
-        button.image = NSImage(systemSymbolName: statusSymbol, accessibilityDescription: statusText)
+        button.image = statusImage
         button.imagePosition = .imageLeading
         button.title = statusTitle
         button.toolTip = statusText
@@ -130,9 +130,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return Preferences.enabled ? "Leap is on" : "Leap is paused"
     }
 
-    private var statusSymbol: String {
-        if !AXIsProcessTrusted() { return "exclamationmark.triangle.fill" }
-        return Preferences.enabled ? "bolt.fill" : "bolt.slash.fill"
+    private var statusImage: NSImage? {
+        if !AXIsProcessTrusted() {
+            return NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: statusText)
+        }
+        return SpringIcon.image(dimmed: !Preferences.enabled, description: statusText)
     }
 
     private var statusTitle: String {
@@ -250,7 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
         tabs.addTabViewItem(tab("General", "gearshape", GeneralSettingsView()))
-        tabs.addTabViewItem(tab("Switching", "bolt", SwitchingSettingsView()))
+        tabs.addTabViewItem(tab("Switching", "arrow.left.arrow.right", SwitchingSettingsView()))
         tabs.addTabViewItem(tab("Permissions", "lock.shield", PermissionsSettingsView()))
         tabs.addTabViewItem(tab("About", "info.circle", AboutView()))
         return makeWindow(tabs, title: "Leap Settings")

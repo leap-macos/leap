@@ -4,7 +4,7 @@ cask "leap" do
 
   url "https://github.com/@OWNER@/leap/releases/download/v#{version}/Leap-#{version}.dmg"
   name "Leap"
-  desc "Instant switching between Spaces and apps"
+  desc "Instant switching between Spaces"
   homepage "https://github.com/@OWNER@/leap"
 
   auto_updates true

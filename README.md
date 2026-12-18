@@ -69,8 +69,8 @@ Blink from **Privacy & Security → Accessibility**.
   /Applications/Blink.app/Contents/MacOS/Blink restore-shortcuts
   ```
 
-- **Blink asks for Accessibility again after an update**: remove the old Blink entry
-  in **Privacy & Security → Accessibility** with "−", then allow it again.
+- **Blink asks for Accessibility again**: Blink removes its own outdated entry when it
+  starts without the permission. Click **Allow Accessibility…** and turn Blink on again.
 - **Spaces switch in an unexpected order**: turn off "Automatically rearrange Spaces
   based on most recent use" in **System Settings → Desktop & Dock**.
 

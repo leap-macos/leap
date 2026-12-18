@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if CommandLine.arguments.contains("--show-settings") { showSettings() }
         } else {
             log("Accessibility permission missing; showing onboarding")
+            removeStaleAccessibilityEntry()
             showOnboarding()
             waitForAccessibility()
         }
@@ -71,6 +72,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             timer.invalidate()
             log("Accessibility permission granted; relaunching")
             self?.relaunch()
+        }
+    }
+
+    private func removeStaleAccessibilityEntry() {
+        guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
+        let reset = Process()
+        reset.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        reset.arguments = ["reset", "Accessibility", bundleIdentifier]
+        reset.standardOutput = FileHandle.nullDevice
+        reset.standardError = FileHandle.nullDevice
+        do {
+            try reset.run()
+            reset.waitUntilExit()
+        } catch {
+            log("could not reset the Accessibility entry: \(error.localizedDescription)")
         }
     }
 

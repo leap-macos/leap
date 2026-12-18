@@ -98,7 +98,8 @@ Both workflows run on the `macos-26` runner (Apple Silicon) with Xcode 26.6.
 
 - **`.github/workflows/ci.yml`** runs on pushes to `main` and on pull requests:
   shellcheck, app and DMG build, a signature and CLI smoke test, and `brew style` on
-  the generated cask. It builds ad hoc because it has no certificate.
+  the generated cask. On `main` it signs with the release certificate and checks the
+  signature; pull requests from forks get no secrets and build ad hoc.
 - **`.github/workflows/release.yml`** runs when a `v*` tag is pushed. It checks that
   the tag matches `blinkVersion`, builds and signs the DMG, creates the `v<version>`
   release in this repository with the DMG, and commits `Casks/blink.rb` to the tap.
@@ -112,8 +113,8 @@ requests from forks.
 | Secret | Required | Value |
 |---|---|---|
 | `TAP_DEPLOY_KEY` | yes | Private half of the SSH deploy key that can write to `blink-macos/homebrew-tap` |
-| `SIGNING_CERTIFICATE_P12` | no | Base64 of the signing certificate exported as `.p12` |
-| `SIGNING_CERTIFICATE_PASSWORD` | with the above | Password chosen when exporting the `.p12` |
+| `SIGNING_CERTIFICATE_P12` | yes | Base64 of the "Blink Release Signing" certificate and key as `.p12` |
+| `SIGNING_CERTIFICATE_PASSWORD` | yes | Password of that `.p12` |
 
 The tap is updated over SSH with a deploy key: it never expires and can only write to
 the tap. Deploy keys must be allowed in the organization settings (Member privileges →
@@ -129,19 +130,54 @@ rm tap_deploy_key tap_deploy_key.pub
 
 Then delete the old key with `gh repo deploy-key list` and `gh repo deploy-key delete`.
 
-Without the signing secrets the release is signed ad hoc, and every update makes users
-grant Accessibility again. With the Apple Development certificate the permission
-survives updates, but Apple intends that certificate for development, not distribution.
-A Developer ID certificate is the proper one once you join the paid program.
+### Release signing
 
-To export the certificate: open Keychain Access → **login** → **My Certificates**,
-right-click "Apple Development: …" → **Export…** → `.p12` with a password, then:
+Accessibility permission is tied to the code signature. An ad hoc signature changes
+with every build, so each update would make users grant the permission again. Releases
+are therefore signed with a self-signed certificate, "Blink Release Signing" (valid
+until 2036), that stays the same across releases. It does not replace notarization:
+users still need **Open Anyway** on the first install.
+
+`scripts/import-signing-certificate.sh` imports it into a temporary keychain on the
+runner and trusts it for code signing there. `scripts/check-signature.sh` fails the run
+if the signature would not survive an update. The release workflow refuses to publish
+without the certificate; CI signs with it on pushes to `main` so problems show up
+before a release.
+
+The certificate only exists in the secrets. If it is lost or replaced, every user has
+to grant Accessibility once more; Blink clears its own stale entry, so they only need
+to turn it back on. To create a new one:
 
 ```sh
-base64 -i Certificates.p12 | pbcopy
+cat > cert.cnf <<'CONF'
+[req]
+distinguished_name = dn
+x509_extensions = ext
+prompt = no
+[dn]
+CN = Blink Release Signing
+O = blink-macos
+[ext]
+basicConstraints = critical, CA:false
+keyUsage = critical, digitalSignature
+extendedKeyUsage = critical, codeSigning
+subjectKeyIdentifier = hash
+CONF
+/usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem \
+    -days 3650 -config cert.cnf
+/usr/bin/openssl rand -base64 24 | tr -d '\n' > password
+/usr/bin/openssl pkcs12 -export -inkey key.pem -in cert.pem \
+    -name "Blink Release Signing" -passout file:password -out cert.p12
+base64 -i cert.p12 | gh secret set SIGNING_CERTIFICATE_P12 -R blink-macos/blink
+gh secret set SIGNING_CERTIFICATE_PASSWORD -R blink-macos/blink < password
+rm cert.cnf key.pem cert.pem password cert.p12
 ```
 
-Paste the clipboard into `SIGNING_CERTIFICATE_P12` and delete the `.p12` file.
+Use `/usr/bin/openssl` (LibreSSL): `.p12` files from OpenSSL 3 defaults fail to import
+with `security`.
+
+When you join the paid Apple Developer Program, switch to a Developer ID certificate
+(see Notarization); users grant Accessibility once more at that switch.
 
 ### Cost
 

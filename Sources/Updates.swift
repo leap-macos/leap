@@ -12,6 +12,8 @@ final class Updates: ObservableObject {
 
     private var updater: SPUUpdater { controller.updater }
 
+    var isAvailable: Bool { Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil }
+
     var automaticallyChecks: Bool {
         get { updater.automaticallyChecksForUpdates }
         set {
@@ -21,6 +23,7 @@ final class Updates: ObservableObject {
     }
 
     func start() {
+        guard isAvailable else { return }
         controller.startUpdater()
         observation = updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] updater, _ in
             DispatchQueue.main.async { self?.canCheck = updater.canCheckForUpdates }
@@ -28,6 +31,7 @@ final class Updates: ObservableObject {
     }
 
     func checkForUpdates() {
+        guard canCheck else { return }
         controller.checkForUpdates(nil)
     }
 }

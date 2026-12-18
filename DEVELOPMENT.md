@@ -20,13 +20,21 @@ Both are public and Blink is MIT licensed (`LICENSE`).
 ## Build
 
 ```sh
+./scripts/dev.sh                    # build and run Blink Dev; Ctrl+C returns to the installed Blink
 ./scripts/build-app.sh              # build/Blink.app
+./scripts/build-app.sh --dev        # build/Blink Dev.app
 ./scripts/make-dmg.sh               # build/Blink-<version>.dmg (builds the app first)
 ./scripts/make-cask.sh blink-macos   # build/blink.rb for the tap
 ./scripts/make-appcast.sh blink-macos   # build/appcast.xml, needs SPARKLE_PRIVATE_KEY
 swift scripts/make-icon.swift assets   # regenerate the icon artwork
-open build/Blink.app
 ```
+
+`./scripts/dev.sh` is the day-to-day loop. It builds **Blink Dev**, a separate app
+(`io.github.blink-macos.blink.dev`) with its own settings and its own Accessibility
+entry, so it never touches the installed Blink. It quits the installed Blink, opens
+Blink Dev, streams its log, and on Ctrl+C quits Blink Dev and reopens the installed
+Blink. Blink Dev has no updater. Grant it Accessibility once: the Apple Development
+signature keeps the grant across rebuilds.
 
 The version lives in `Sources/Version.swift`. The app targets arm64 and macOS 26;
 `LSMinimumSystemVersion` is 26.6 because earlier 26.x releases can leave a blank Space

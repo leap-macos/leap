@@ -94,6 +94,7 @@ struct GeneralSettingsView: View {
                         .disabled(!updates.canCheck)
                 }
             }
+            .disabled(!updates.isAvailable)
         }
         .formStyle(.grouped)
         .frame(width: 480)

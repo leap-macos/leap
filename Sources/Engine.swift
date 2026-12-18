@@ -1,8 +1,12 @@
 import Cocoa
 import Carbon.HIToolbox
+import OSLog
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "blink", category: "blink")
 
 func log(_ message: String) {
     FileHandle.standardError.write(Data("blink: \(message)\n".utf8))
+    logger.notice("\(message, privacy: .public)")
 }
 
 enum Engine {

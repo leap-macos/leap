@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.blink-macos.blink</string>
+    <string>@BUNDLE_ID@</string>
     <key>CFBundleName</key>
-    <string>Blink</string>
+    <string>@NAME@</string>
     <key>CFBundleExecutable</key>
     <string>Blink</string>
     <key>CFBundleIconFile</key>

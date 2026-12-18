@@ -5,7 +5,13 @@ cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 VERSION=$(sed -n 's/^let blinkVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
-APP="build/Blink.app"
+NAME="Blink"
+BUNDLE_ID="io.github.blink-macos.blink"
+if [ "${1:-}" = "--dev" ]; then
+    NAME="Blink Dev"
+    BUNDLE_ID="$BUNDLE_ID.dev"
+fi
+APP="build/$NAME.app"
 RESOURCES="$APP/Contents/Resources"
 FRAMEWORKS="$APP/Contents/Frameworks"
 DEPLOYMENT_TARGET="26.0"
@@ -23,7 +29,12 @@ ditto "$SPARKLE/Sparkle.framework" "$SPARKLE_FRAMEWORK"
 rm -rf "$SPARKLE_FRAMEWORK/XPCServices" "$SPARKLE_FRAMEWORK/Versions/B/XPCServices"
 cp "$SPARKLE/LICENSE" "$RESOURCES/Sparkle-LICENSE.txt"
 
-sed "s/@VERSION@/$VERSION/g" scripts/Info.plist.in > "$APP/Contents/Info.plist"
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUNDLE_ID@/$BUNDLE_ID/g" -e "s/@NAME@/$NAME/g" \
+    scripts/Info.plist.in > "$APP/Contents/Info.plist"
+if [ "$NAME" = "Blink Dev" ]; then
+    plutil -remove SUFeedURL "$APP/Contents/Info.plist"
+    plutil -replace SUEnableAutomaticChecks -bool NO "$APP/Contents/Info.plist"
+fi
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
 xcrun actool assets/AppIcon.icon --compile "$RESOURCES" --app-icon AppIcon \

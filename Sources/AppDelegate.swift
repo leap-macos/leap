@@ -151,7 +151,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(action("Allow Accessibility…", #selector(showOnboardingFromMenu)))
         }
         menu.addItem(action("Settings…", #selector(showSettingsFromMenu), key: ","))
-        menu.addItem(action("Check for Updates…", #selector(checkForUpdates)))
+        if Updates.shared.isAvailable {
+            menu.addItem(action("Check for Updates…", #selector(checkForUpdates)))
+        }
         menu.addItem(.separator())
         menu.addItem(action("Quit Blink", #selector(quit), key: "q"))
     }

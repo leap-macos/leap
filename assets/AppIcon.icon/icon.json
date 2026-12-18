@@ -1,17 +1,5 @@
 {
-  "fill-specializations" : [
-    {
-      "value" : {
-        "solid" : "extended-srgb:1.00000,1.00000,1.00000,1.00000"
-      }
-    },
-    {
-      "appearance" : "dark",
-      "value" : {
-        "solid" : "extended-srgb:0.00000,0.00000,0.00000,1.00000"
-      }
-    }
-  ],
+  "fill" : "automatic",
   "groups" : [
     {
       "layers" : [

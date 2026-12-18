@@ -7,20 +7,17 @@ extension Color {
 
 struct AppIconView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @State private var refreshes = 0
     let size: CGFloat
 
     var body: some View {
-        let name = colorScheme == .dark ? "AppIcon-dark" : "AppIcon-light"
-        if let url = Bundle.main.url(forResource: name, withExtension: "png"),
-           let image = NSImage(contentsOf: url) {
-            Image(nsImage: image)
-                .resizable()
-                .frame(width: size, height: size)
-        } else {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: size, height: size)
-        }
+        Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
+            .resizable()
+            .frame(width: size, height: size)
+            .id("\(colorScheme)-\(refreshes)")
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                refreshes += 1
+            }
     }
 }
 

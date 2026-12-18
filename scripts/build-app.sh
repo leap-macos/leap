@@ -42,10 +42,6 @@ xcrun actool assets/AppIcon.icon --compile "$RESOURCES" --app-icon AppIcon \
     --platform macosx --target-device mac --minimum-deployment-target "$DEPLOYMENT_TARGET" \
     --output-partial-info-plist build/actool-partial.plist >/dev/null
 
-for variant in light dark; do
-    sips -z 256 256 "assets/AppIcon-$variant.png" --out "$RESOURCES/AppIcon-$variant.png" >/dev/null
-done
-
 IDENTITY="${BLINK_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -n 1)}"
 for code in "$SPARKLE_FRAMEWORK/Versions/B/Autoupdate" "$SPARKLE_FRAMEWORK/Versions/B/Updater.app" \
     "$SPARKLE_FRAMEWORK" "$APP"; do

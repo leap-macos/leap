@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         observeChanges()
         updateStatusItem()
         Updates.shared.start()
+        NSApp.mainMenu = makeMainMenu()
 
         if AXIsProcessTrusted() {
             Engine.update()
@@ -157,6 +158,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(action("Quit Blink", #selector(quit), key: "q"))
+    }
+
+    private func makeMainMenu() -> NSMenu {
+        let appMenu = submenu("Blink", [
+            action("Settings…", #selector(showSettingsFromMenu), key: ","),
+            .separator(),
+            action("Quit Blink", #selector(quit), key: "q"),
+        ])
+        let editMenu = submenu("Edit", [
+            standard("Undo", Selector(("undo:")), key: "z"),
+            standard("Redo", Selector(("redo:")), key: "Z"),
+            .separator(),
+            standard("Cut", #selector(NSText.cut(_:)), key: "x"),
+            standard("Copy", #selector(NSText.copy(_:)), key: "c"),
+            standard("Paste", #selector(NSText.paste(_:)), key: "v"),
+            standard("Select All", #selector(NSText.selectAll(_:)), key: "a"),
+        ])
+        let windowMenu = submenu("Window", [
+            standard("Close", #selector(NSWindow.performClose(_:)), key: "w"),
+            standard("Minimize", #selector(NSWindow.performMiniaturize(_:)), key: "m"),
+        ])
+        let menu = NSMenu()
+        [appMenu, editMenu, windowMenu].forEach(menu.addItem)
+        return menu
+    }
+
+    private func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let menu = NSMenu(title: title)
+        items.forEach(menu.addItem)
+        item.submenu = menu
+        return item
+    }
+
+    private func standard(_ title: String, _ selector: Selector, key: String) -> NSMenuItem {
+        NSMenuItem(title: title, action: selector, keyEquivalent: key)
     }
 
     private func label(_ title: String) -> NSMenuItem {

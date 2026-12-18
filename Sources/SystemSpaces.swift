@@ -54,17 +54,6 @@ enum SystemSpaces {
         return spaces.contains { $0.uint64Value == spaceID }
     }
 
-    static func spaceIDs(forProcess pid: pid_t) -> Set<UInt64> {
-        let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
-        let windowIDs = windows
-            .filter { $0[kCGWindowOwnerPID as String] as? pid_t == pid && $0[kCGWindowLayer as String] as? Int == 0 }
-            .compactMap { $0[kCGWindowNumber as String] as? UInt32 }
-        guard !windowIDs.isEmpty else { return [] }
-        let spaces = SLSCopySpacesForWindows(connection, allSpacesSelector, windowIDs as CFArray)
-            .takeRetainedValue() as? [NSNumber] ?? []
-        return Set(spaces.map(\.uint64Value))
-    }
-
     private static func layoutUnderPointer(in displays: [[String: Any]]) -> SpaceLayout? {
         guard let identifier = pointerDisplayIdentifier(),
               let display = displays.first(where: { $0["Display Identifier"] as? String == identifier }),

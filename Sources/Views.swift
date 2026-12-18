@@ -1,8 +1,7 @@
 import SwiftUI
 
 extension Color {
-    static let blinkYellow = Color(red: 1.0, green: 0.78, blue: 0.04)
-    static let blinkOrange = Color(red: 1.0, green: 0.58, blue: 0.0)
+    static let leapBlue = Color(red: 0.12, green: 0.44, blue: 0.92)
 }
 
 struct AppIconView: View {
@@ -28,7 +27,7 @@ struct AccessibilityStatusRow: View {
         HStack(spacing: 12) {
             Image(systemName: state.isTrusted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                 .font(.title2)
-                .foregroundStyle(state.isTrusted ? Color.green : Color.blinkOrange)
+                .foregroundStyle(state.isTrusted ? Color.green : Color.orange)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Accessibility")
                     .font(.headline)
@@ -54,14 +53,14 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Enable Blink", isOn: $enabled)
+                Toggle("Enable Leap", isOn: $enabled)
                 Toggle("Open at login", isOn: Binding(
                     get: { state.openAtLogin },
                     set: { state.setOpenAtLogin($0) }
                 ))
                 if state.loginItemStatus == .requiresApproval {
                     HStack {
-                        Text("Approve Blink in Login Items to finish.")
+                        Text("Approve Leap in Login Items to finish.")
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button("Open Login Items") { state.openLoginItemsSettings() }
@@ -75,7 +74,7 @@ struct GeneralSettingsView: View {
             } header: {
                 Text("Menu Bar")
             } footer: {
-                Text("When the icon is hidden, open Blink again to show this window.")
+                Text("When the icon is hidden, open Leap again to show this window.")
                     .foregroundStyle(.secondary)
             }
             Section("Updates") {
@@ -88,11 +87,11 @@ struct GeneralSettingsView: View {
                     set: { updates.automaticallyInstalls = $0 }
                 )) {
                     Text("Download and install updates automatically")
-                    Text("Blink restarts by itself in about a second.")
+                    Text("Leap restarts by itself in about a second.")
                 }
                 .disabled(!updates.automaticallyChecks)
                 HStack {
-                    Text("Version \(blinkVersion)")
+                    Text("Version \(leapVersion)")
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button("Check for Updates…") { updates.checkForUpdates() }
@@ -110,7 +109,6 @@ struct GeneralSettingsView: View {
 struct SwitchingSettingsView: View {
     @ObservedObject var state = AppState.shared
     @AppStorage(Preferences.Key.spacesEnabled) private var spacesEnabled = true
-    @AppStorage(Preferences.Key.appsEnabled) private var appsEnabled = true
     @AppStorage(Preferences.Key.shortcutEnabled) private var arrowsEnabled = true
     @AppStorage(Preferences.Key.desktopNumbersEnabled) private var numbersEnabled = false
     @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.control
@@ -141,30 +139,22 @@ struct SwitchingSettingsView: View {
                     .disabled(!arrowsEnabled && !numbersEnabled)
                     Toggle(isOn: $swipeEnabled) {
                         Text("Three-finger swipe")
-                        Text("Horizontal swipes use Blink. Mission Control and App Exposé are untouched.")
+                        Text("Horizontal swipes use Leap. Mission Control and App Exposé are untouched.")
                     }
                 }
                 .disabled(!spacesEnabled)
                 if spacesEnabled && state.shortcutUnavailable {
                     Label("Some \(modifiers.symbols) shortcuts are already used by another app. Choose different modifier keys.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Color.blinkOrange)
+                        .foregroundStyle(Color.orange)
                 }
             } header: {
                 Text("Spaces")
             } footer: {
                 Text(modifiers.replacesSystemShortcut
-                     ? "While Blink runs, it replaces the matching animated macOS ⌃ shortcuts and restores them as they were when you pause or quit."
+                     ? "While Leap runs, it replaces the matching animated macOS ⌃ shortcuts and restores them as they were when you pause or quit."
                      : "The macOS ⌃ shortcuts keep their animated behavior.")
                     .foregroundStyle(.secondary)
-            }
-            Section {
-                Toggle(isOn: $appsEnabled) {
-                    Text("Jump to an app's Space instantly")
-                    Text("When you switch to an app on another Space with ⌘ Tab, the Dock or any app switcher.")
-                }
-            } header: {
-                Text("Apps")
             }
             Section {
                 Slider(value: $switchSpeed, in: 0...1) {
@@ -177,7 +167,7 @@ struct SwitchingSettingsView: View {
             } header: {
                 Text("Switch Speed")
             } footer: {
-                Text("Applies to Spaces and apps. Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
+                Text("Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -196,7 +186,7 @@ struct PermissionsSettingsView: View {
                 AccessibilityStatusRow(state: state)
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("After you allow Blink, it restarts on its own to apply the permission.")
+                    Text("After you allow Leap, it restarts on its own to apply the permission.")
                         .foregroundStyle(.secondary)
                     Button("Open Privacy & Security…") { state.openAccessibilitySettings() }
                 }
@@ -213,12 +203,12 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 10) {
             AppIconView(size: 96)
-            Text("Blink")
+            Text("Leap")
                 .font(.title.bold())
-            Text("Version \(blinkVersion)")
+            Text("Version \(leapVersion)")
                 .foregroundStyle(.secondary)
             Text("Instant switching for macOS.")
-            Button("Quit Blink") { NSApp.terminate(nil) }
+            Button("Quit Leap") { NSApp.terminate(nil) }
                 .padding(.top, 8)
         }
         .padding(24)
@@ -232,17 +222,17 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 16) {
             AppIconView(size: 96)
-            Text("Welcome to Blink")
+            Text("Welcome to Leap")
                 .font(.largeTitle.bold())
-            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe, and jump straight to apps on other Spaces.")
+            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 12) {
                 AccessibilityStatusRow(state: state)
                 Divider()
-                Label("Click Allow, then turn on Blink in Privacy & Security › Accessibility.", systemImage: "1.circle.fill")
-                Label("Blink restarts on its own and starts working.", systemImage: "2.circle.fill")
+                Label("Click Allow, then turn on Leap in Privacy & Security › Accessibility.", systemImage: "1.circle.fill")
+                Label("Leap restarts on its own and starts working.", systemImage: "2.circle.fill")
                 Label("Until then, your Control ← / → shortcuts work as usual.", systemImage: "info.circle.fill")
                     .foregroundStyle(.secondary)
             }
@@ -259,6 +249,6 @@ struct OnboardingView: View {
         }
         .padding(28)
         .frame(width: 480)
-        .tint(.blinkOrange)
+        .tint(.leapBlue)
     }
 }

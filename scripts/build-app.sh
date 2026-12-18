@@ -4,11 +4,11 @@ cd "$(dirname "$0")/.."
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
-VERSION=$(sed -n 's/^let blinkVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
-NAME="Blink"
-BUNDLE_ID="io.github.blink-macos.blink"
+VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
+NAME="Leap"
+BUNDLE_ID="io.github.leap-macos.leap"
 if [ "${1:-}" = "--dev" ]; then
-    NAME="Blink Dev"
+    NAME="Leap Dev"
     BUNDLE_ID="$BUNDLE_ID.dev"
 fi
 APP="build/$NAME.app"
@@ -20,7 +20,7 @@ SPARKLE=$(scripts/fetch-sparkle.sh)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$RESOURCES" "$FRAMEWORKS"
 
-swiftc Sources/*.swift -O -target "arm64-apple-macos$DEPLOYMENT_TARGET" -o "$APP/Contents/MacOS/Blink" \
+swiftc Sources/*.swift -O -target "arm64-apple-macos$DEPLOYMENT_TARGET" -o "$APP/Contents/MacOS/Leap" \
     -F /System/Library/PrivateFrameworks -framework SkyLight \
     -F "$SPARKLE" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 
@@ -31,7 +31,7 @@ cp "$SPARKLE/LICENSE" "$RESOURCES/Sparkle-LICENSE.txt"
 
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUNDLE_ID@/$BUNDLE_ID/g" -e "s/@NAME@/$NAME/g" \
     scripts/Info.plist.in > "$APP/Contents/Info.plist"
-if [ "$NAME" = "Blink Dev" ]; then
+if [ "$NAME" = "Leap Dev" ]; then
     plutil -remove SUFeedURL "$APP/Contents/Info.plist"
     plutil -replace SUEnableAutomaticChecks -bool NO "$APP/Contents/Info.plist"
     plutil -replace SUAutomaticallyUpdate -bool NO "$APP/Contents/Info.plist"
@@ -42,7 +42,7 @@ xcrun actool assets/AppIcon.icon --compile "$RESOURCES" --app-icon AppIcon \
     --platform macosx --target-device mac --minimum-deployment-target "$DEPLOYMENT_TARGET" \
     --output-partial-info-plist build/actool-partial.plist >/dev/null
 
-IDENTITY="${BLINK_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -n 1)}"
+IDENTITY="${LEAP_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -n 1)}"
 for code in "$SPARKLE_FRAMEWORK/Versions/B/Autoupdate" "$SPARKLE_FRAMEWORK/Versions/B/Updater.app" \
     "$SPARKLE_FRAMEWORK" "$APP"; do
     codesign --force --sign "${IDENTITY:--}" "$code"

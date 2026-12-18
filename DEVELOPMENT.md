@@ -1,15 +1,15 @@
-# Blink development
+# Leap development
 
-Notes for maintaining Blink. The user-facing documentation is `README.md`.
+Notes for maintaining Leap. The user-facing documentation is `README.md`.
 
 ## Repositories
 
 | Repository | Contents |
 |---|---|
-| `blink-macos/blink` | Source code, scripts, CI, and the DMGs attached to its releases |
-| `blink-macos/homebrew-tap` | `Casks/blink.rb`, so that `brew install --cask blink-macos/tap/blink` works |
+| `leap-macos/leap` | Source code, scripts, CI, and the DMGs attached to its releases |
+| `leap-macos/homebrew-tap` | `Casks/leap.rb`, so that `brew install --cask leap-macos/tap/leap` works |
 
-Both are public and Blink is MIT licensed (`LICENSE`).
+Both are public and Leap is MIT licensed (`LICENSE`).
 
 ## Requirements
 
@@ -20,20 +20,20 @@ Both are public and Blink is MIT licensed (`LICENSE`).
 ## Build
 
 ```sh
-./scripts/dev.sh                    # build and run Blink Dev; Ctrl+C returns to the installed Blink
-./scripts/build-app.sh              # build/Blink.app
-./scripts/build-app.sh --dev        # build/Blink Dev.app
-./scripts/make-dmg.sh               # build/Blink-<version>.dmg (builds the app first)
-./scripts/make-cask.sh blink-macos   # build/blink.rb for the tap
-./scripts/make-appcast.sh blink-macos   # build/appcast.xml, needs SPARKLE_PRIVATE_KEY
+./scripts/dev.sh                    # build and run Leap Dev; Ctrl+C returns to the installed Leap
+./scripts/build-app.sh              # build/Leap.app
+./scripts/build-app.sh --dev        # build/Leap Dev.app
+./scripts/make-dmg.sh               # build/Leap-<version>.dmg (builds the app first)
+./scripts/make-cask.sh leap-macos   # build/leap.rb for the tap
+./scripts/make-appcast.sh leap-macos   # build/appcast.xml, needs SPARKLE_PRIVATE_KEY
 swift scripts/make-icon.swift assets   # regenerate the icon artwork
 ```
 
-`./scripts/dev.sh` is the day-to-day loop. It builds **Blink Dev**, a separate app
-(`io.github.blink-macos.blink.dev`) with its own settings and its own Accessibility
-entry, so it never touches the installed Blink. It quits the installed Blink, opens
-Blink Dev, streams its log, and on Ctrl+C quits Blink Dev and reopens the installed
-Blink. Blink Dev has no updater. Grant it Accessibility once: the Apple Development
+`./scripts/dev.sh` is the day-to-day loop. It builds **Leap Dev**, a separate app
+(`io.github.leap-macos.leap.dev`) with its own settings and its own Accessibility
+entry, so it never touches the installed Leap. It quits the installed Leap, opens
+Leap Dev, streams its log, and on Ctrl+C quits Leap Dev and reopens the installed
+Leap. Leap Dev has no updater. Grant it Accessibility once: the Apple Development
 signature keeps the grant across rebuilds.
 
 The version lives in `Sources/Version.swift`. The app targets arm64 and macOS 26;
@@ -53,26 +53,25 @@ there.
 | `Sources/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
 | `Sources/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
 | `Sources/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
-| `Sources/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
 | `Sources/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
 | `Sources/Views.swift`, `AppState.swift`, `Preferences.swift` | Settings and onboarding UI, live state, stored settings |
 | `Sources/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
 | `assets/AppIcon.icon` | Icon Composer document with light, dark and tinted appearances |
 | `scripts/` | Build, DMG and cask scripts, Info.plist and cask templates |
 
-Blink only turns off the macOS ⌃ ← / → and ⌃ 1 … 9 shortcuts (symbolic hot keys 79,
-81 and 118–126) in the running session, and only while the matching Blink shortcut is
+Leap only turns off the macOS ⌃ ← / → and ⌃ 1 … 9 shortcuts (symbolic hot keys 79,
+81 and 118–126) in the running session, and only while the matching Leap shortcut is
 on with ⌃ selected. It saves each shortcut's state first and restores it on pause,
 another modifier choice, quit or a termination signal. `restore-shortcuts` reapplies
 the states saved in the macOS keyboard settings.
 
 The app jump reacts to `didActivateApplicationNotification`, which arrives about 25 ms
-after the switch, while macOS needs about 290 ms to change Spaces; Blink's jump lands
+after the switch, while macOS needs about 290 ms to change Spaces; Leap's jump lands
 in about 40 ms.
 
 ## Signing
 
-`build-app.sh` signs with `BLINK_SIGN_IDENTITY` when set, otherwise with the first
+`build-app.sh` signs with `LEAP_SIGN_IDENTITY` when set, otherwise with the first
 "Apple Development" identity in the keychain, otherwise ad hoc. Accessibility
 permission is tied to the signature: with a stable identity it survives rebuilds; with
 ad hoc signing it must be granted again after every build.
@@ -111,7 +110,7 @@ A free Apple ID is enough; the paid program is only needed for notarization.
 
    Then run step 3 again.
 5. **Rebuild** with `./scripts/build-app.sh`; the output should say
-   `signed with: Apple Development: …`. Remove the old Blink entry from
+   `signed with: Apple Development: …`. Remove the old Leap entry from
    **Privacy & Security → Accessibility** and grant the permission once more.
 
 ## CI
@@ -123,19 +122,19 @@ Both workflows run on the `macos-26` runner (Apple Silicon) with Xcode 26.6.
   the generated cask. On `main` it signs with the release certificate and checks the
   signature; pull requests from forks get no secrets and build ad hoc.
 - **`.github/workflows/release.yml`** runs when a `v*` tag is pushed. It checks that
-  the tag matches `blinkVersion`, builds and signs the DMG, creates the `v<version>`
-  release in this repository with the DMG, and commits `Casks/blink.rb` to the tap.
+  the tag matches `leapVersion`, builds and signs the DMG, creates the `v<version>`
+  release in this repository with the DMG, and commits `Casks/leap.rb` to the tap.
 
 ### Secrets
 
-Set them in `blink-macos/blink`: Settings → Secrets and variables → Actions. Secrets
+Set them in `leap-macos/leap`: Settings → Secrets and variables → Actions. Secrets
 stay hidden in a public repository and are not passed to workflows triggered by pull
 requests from forks.
 
 | Secret | Required | Value |
 |---|---|---|
-| `TAP_DEPLOY_KEY` | yes | Private half of the SSH deploy key that can write to `blink-macos/homebrew-tap` |
-| `SIGNING_CERTIFICATE_P12` | yes | Base64 of the "Blink Release Signing" certificate and key as `.p12` |
+| `TAP_DEPLOY_KEY` | yes | Private half of the SSH deploy key that can write to `leap-macos/homebrew-tap` |
+| `SIGNING_CERTIFICATE_P12` | yes | Base64 of the "Leap Release Signing" certificate and key as `.p12` |
 | `SIGNING_CERTIFICATE_PASSWORD` | yes | Password of that `.p12` |
 | `SPARKLE_PRIVATE_KEY` | yes | Base64 ed25519 key that signs updates; its public half is `SUPublicEDKey` in `scripts/Info.plist.in` |
 
@@ -144,10 +143,10 @@ the tap. Deploy keys must be allowed in the organization settings (Member privil
 Deploy keys). To replace the key:
 
 ```sh
-ssh-keygen -t ed25519 -N "" -C "blink-macos/blink release workflow" -f tap_deploy_key
+ssh-keygen -t ed25519 -N "" -C "leap-macos/leap release workflow" -f tap_deploy_key
 gh repo deploy-key add tap_deploy_key.pub --allow-write \
-    --title "blink release workflow" -R blink-macos/homebrew-tap
-gh secret set TAP_DEPLOY_KEY -R blink-macos/blink < tap_deploy_key
+    --title "leap release workflow" -R leap-macos/homebrew-tap
+gh secret set TAP_DEPLOY_KEY -R leap-macos/leap < tap_deploy_key
 rm tap_deploy_key tap_deploy_key.pub
 ```
 
@@ -157,7 +156,7 @@ Then delete the old key with `gh repo deploy-key list` and `gh repo deploy-key d
 
 Accessibility permission is tied to the code signature. An ad hoc signature changes
 with every build, so each update would make users grant the permission again. Releases
-are therefore signed with a self-signed certificate, "Blink Release Signing" (valid
+are therefore signed with a self-signed certificate, "Leap Release Signing" (valid
 until 2036), that stays the same across releases. It does not replace notarization:
 users still need **Open Anyway** on the first install.
 
@@ -168,7 +167,7 @@ without the certificate; CI signs with it on pushes to `main` so problems show u
 before a release.
 
 The certificate only exists in the secrets. If it is lost or replaced, every user has
-to grant Accessibility once more; Blink clears its own stale entry, so they only need
+to grant Accessibility once more; Leap clears its own stale entry, so they only need
 to turn it back on. To create a new one:
 
 ```sh
@@ -178,8 +177,8 @@ distinguished_name = dn
 x509_extensions = ext
 prompt = no
 [dn]
-CN = Blink Release Signing
-O = blink-macos
+CN = Leap Release Signing
+O = leap-macos
 [ext]
 basicConstraints = critical, CA:false
 keyUsage = critical, digitalSignature
@@ -190,9 +189,9 @@ CONF
     -days 3650 -config cert.cnf
 /usr/bin/openssl rand -base64 24 | tr -d '\n' > password
 /usr/bin/openssl pkcs12 -export -inkey key.pem -in cert.pem \
-    -name "Blink Release Signing" -passout file:password -out cert.p12
-base64 -i cert.p12 | gh secret set SIGNING_CERTIFICATE_P12 -R blink-macos/blink
-gh secret set SIGNING_CERTIFICATE_PASSWORD -R blink-macos/blink < password
+    -name "Leap Release Signing" -passout file:password -out cert.p12
+base64 -i cert.p12 | gh secret set SIGNING_CERTIFICATE_P12 -R leap-macos/leap
+gh secret set SIGNING_CERTIFICATE_PASSWORD -R leap-macos/leap < password
 rm cert.cnf key.pem cert.pem password cert.p12
 ```
 
@@ -217,7 +216,7 @@ nix shell nixpkgs#openssl -c sh -c '
 openssl genpkey -algorithm ed25519 -out key.pem
 openssl pkey -in key.pem -outform DER | tail -c 32 | base64 > private.key
 openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64'
-gh secret set SPARKLE_PRIVATE_KEY -R blink-macos/blink < private.key
+gh secret set SPARKLE_PRIVATE_KEY -R leap-macos/leap < private.key
 rm key.pem private.key
 ```
 
@@ -231,7 +230,7 @@ Source: [GitHub Actions runner pricing](https://docs.github.com/en/billing/refer
 
 ## Releasing
 
-1. Bump `blinkVersion` in `Sources/Version.swift` and commit.
+1. Bump `leapVersion` in `Sources/Version.swift` and commit.
 2. Tag and push:
 
    ```sh
@@ -247,26 +246,26 @@ If CI is unavailable:
 
 ```sh
 ./scripts/make-dmg.sh
-./scripts/make-cask.sh blink-macos
-SPARKLE_PRIVATE_KEY=... ./scripts/make-appcast.sh blink-macos
-gh release create v<version> build/Blink-<version>.dmg build/appcast.xml \
-    --repo blink-macos/blink --title "Blink <version>" --generate-notes
+./scripts/make-cask.sh leap-macos
+SPARKLE_PRIVATE_KEY=... ./scripts/make-appcast.sh leap-macos
+gh release create v<version> build/Leap-<version>.dmg build/appcast.xml \
+    --repo leap-macos/leap --title "Leap <version>" --generate-notes
 ```
 
-Then copy `build/blink.rb` to `Casks/blink.rb` in the tap repository, commit and push.
+Then copy `build/leap.rb` to `Casks/leap.rb` in the tap repository, commit and push.
 
 ## Notarization (later)
 
 With a paid Apple Developer Program membership:
 
 1. Create a **Developer ID Application** certificate in Xcode → Settings → Accounts.
-2. Build with `BLINK_SIGN_IDENTITY="Developer ID Application: …"` and add
+2. Build with `LEAP_SIGN_IDENTITY="Developer ID Application: …"` and add
    `--options runtime --timestamp` to `codesign`, which the notary service requires.
 3. Submit and staple:
 
    ```sh
-   xcrun notarytool submit build/Blink-<version>.dmg --keychain-profile <profile> --wait
-   xcrun stapler staple build/Blink-<version>.dmg
+   xcrun notarytool submit build/Leap-<version>.dmg --keychain-profile <profile> --wait
+   xcrun stapler staple build/Leap-<version>.dmg
    ```
 
 4. Use the Developer ID `.p12` in `SIGNING_CERTIFICATE_P12` and add the notarization

@@ -13,18 +13,29 @@ func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
     NSPoint(x: x, y: canvas - y)
 }
 
-func boltPath() -> NSBezierPath {
-    let path = NSBezierPath()
-    path.move(to: point(610, 170))
-    path.line(to: point(330, 580))
-    path.line(to: point(495, 580))
-    path.line(to: point(425, 860))
-    path.line(to: point(705, 440))
-    path.line(to: point(535, 440))
-    path.close()
-    path.lineJoinStyle = .round
-    path.lineWidth = 36
-    return path
+let springTop = color(0x4AA8FF)
+let springBottom = color(0x1559D6)
+
+func springOutline() -> CGPath {
+    let corners: [(CGFloat, CGFloat)] = [
+        (290, 792), (734, 712), (290, 632), (734, 552), (290, 472), (734, 392), (290, 312), (734, 232),
+    ]
+    let line = CGMutablePath()
+    line.addLines(between: corners.map { CGPoint(x: $0.0, y: canvas - $0.1) })
+    return line.copy(strokingWithWidth: 80, lineCap: .round, lineJoin: .round, miterLimit: 10)
+}
+
+func drawSpring() {
+    let context = NSGraphicsContext.current!.cgContext
+    context.saveGState()
+    context.addPath(springOutline())
+    context.clip()
+    let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: [springTop.cgColor, springBottom.cgColor] as CFArray,
+                              locations: [0, 1])!
+    context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: canvas - 190),
+                               end: CGPoint(x: 0, y: canvas - 834), options: [])
+    context.restoreGState()
 }
 
 func drawIcon(background: [NSColor], border: NSColor) -> NSBitmapImageRep {
@@ -52,26 +63,19 @@ func drawIcon(background: [NSColor], border: NSColor) -> NSBitmapImageRep {
     squircle.lineWidth = 4
     squircle.stroke()
 
-    let bolt = boltPath()
-    let boltGradient = NSGradient(starting: color(0xFFD60A), ending: color(0xFF9500))!
-    boltGradient.draw(in: bolt, angle: -90)
-    color(0xFFB800).setStroke()
-    bolt.stroke()
+    drawSpring()
 
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }
 
-func drawBoltLayer() -> NSBitmapImageRep {
+func drawSpringLayer() -> NSBitmapImageRep {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(canvas), pixelsHigh: Int(canvas),
                                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let bolt = boltPath()
-    NSGradient(starting: color(0xFFD60A), ending: color(0xFF9500))!.draw(in: bolt, angle: -90)
-    color(0xFFB800).setStroke()
-    bolt.stroke()
+    drawSpring()
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }
@@ -86,4 +90,4 @@ write(drawIcon(background: [color(0xFFFFFF), color(0xF1F1F1)], border: color(0xE
       to: "\(outputDirectory)/AppIcon-light.png")
 write(drawIcon(background: [color(0x2C2C2E), color(0x0A0A0A)], border: color(0x3A3A3C)),
       to: "\(outputDirectory)/AppIcon-dark.png")
-write(drawBoltLayer(), to: "\(outputDirectory)/AppIcon.icon/Assets/bolt.png")
+write(drawSpringLayer(), to: "\(outputDirectory)/AppIcon.icon/Assets/spring.png")

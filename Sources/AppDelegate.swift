@@ -10,7 +10,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         EmptySpaceGuard.install()
-        AppSpaceJump.install()
         installSignalHandlers()
         observeChanges()
         updateStatusItem()
@@ -127,8 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private var statusText: String {
-        if !AXIsProcessTrusted() { return "Blink needs Accessibility permission" }
-        return Preferences.enabled ? "Blink is on" : "Blink is paused"
+        if !AXIsProcessTrusted() { return "Leap needs Accessibility permission" }
+        return Preferences.enabled ? "Leap is on" : "Leap is paused"
     }
 
     private var statusSymbol: String {
@@ -148,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !space.isEmpty { menu.addItem(label(space)) }
         menu.addItem(.separator())
         if AXIsProcessTrusted() {
-            menu.addItem(action(Preferences.enabled ? "Pause Blink" : "Resume Blink", #selector(togglePaused)))
+            menu.addItem(action(Preferences.enabled ? "Pause Leap" : "Resume Leap", #selector(togglePaused)))
         } else {
             menu.addItem(action("Allow Accessibility…", #selector(showOnboardingFromMenu)))
         }
@@ -157,14 +156,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(action("Check for Updates…", #selector(checkForUpdates)))
         }
         menu.addItem(.separator())
-        menu.addItem(action("Quit Blink", #selector(quit), key: "q"))
+        menu.addItem(action("Quit Leap", #selector(quit), key: "q"))
     }
 
     private func makeMainMenu() -> NSMenu {
-        let appMenu = submenu("Blink", [
+        let appMenu = submenu("Leap", [
             action("Settings…", #selector(showSettingsFromMenu), key: ","),
             .separator(),
-            action("Quit Blink", #selector(quit), key: "q"),
+            action("Quit Leap", #selector(quit), key: "q"),
         ])
         let editMenu = submenu("Edit", [
             standard("Undo", Selector(("undo:")), key: "z"),
@@ -236,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showOnboarding() {
         let window = onboardingWindow ?? makeWindow(
-            NSHostingController(rootView: OnboardingView()), title: "Welcome to Blink")
+            NSHostingController(rootView: OnboardingView()), title: "Welcome to Leap")
         onboardingWindow = window
         present(window)
     }
@@ -254,11 +253,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tabs.addTabViewItem(tab("Switching", "bolt", SwitchingSettingsView()))
         tabs.addTabViewItem(tab("Permissions", "lock.shield", PermissionsSettingsView()))
         tabs.addTabViewItem(tab("About", "info.circle", AboutView()))
-        return makeWindow(tabs, title: "Blink Settings")
+        return makeWindow(tabs, title: "Leap Settings")
     }
 
     private func tab<Content: View>(_ label: String, _ symbol: String, _ view: Content) -> NSTabViewItem {
-        let controller = NSHostingController(rootView: view.tint(.blinkOrange))
+        let controller = NSHostingController(rootView: view.tint(.leapBlue))
         controller.sizingOptions = .preferredContentSize
         controller.title = label
         let item = NSTabViewItem(viewController: controller)

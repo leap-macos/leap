@@ -5,7 +5,7 @@ set -euo pipefail
 : "${SIGNING_CERTIFICATE_PASSWORD:?}"
 : "${RUNNER_TEMP:?}"
 
-IDENTITY="Blink Release Signing"
+IDENTITY="Leap Release Signing"
 KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
 KEYCHAIN_PASSWORD=$(uuidgen)
 P12="$RUNNER_TEMP/signing.p12"
@@ -26,4 +26,4 @@ read -r -a SEARCH_LIST <<< "$(security list-keychains -d user | tr -d '"' | xarg
 security list-keychains -d user -s "$KEYCHAIN" "${SEARCH_LIST[@]}"
 
 rm -f "$P12" "$CERTIFICATE"
-echo "BLINK_SIGN_IDENTITY=$IDENTITY" >> "${GITHUB_ENV:-/dev/null}"
+echo "LEAP_SIGN_IDENTITY=$IDENTITY" >> "${GITHUB_ENV:-/dev/null}"

@@ -35,8 +35,8 @@ jobs:
 
       - name: Smoke test
         run: |
-          codesign --verify --strict build/Blink.app
-          build/Blink.app/Contents/MacOS/Blink version
+          codesign --verify --strict build/Leap.app
+          build/Leap.app/Contents/MacOS/Leap version
 
       - name: Check signature
         if: env.SIGNING_CERTIFICATE_P12 != ''
@@ -44,14 +44,14 @@ jobs:
 
       - name: Check update feed
         if: env.SPARKLE_PRIVATE_KEY != ''
-        run: ./scripts/make-appcast.sh blink-macos
+        run: ./scripts/make-appcast.sh leap-macos
 
       - name: Check cask
         run: |
-          ./scripts/make-cask.sh blink-macos
+          ./scripts/make-cask.sh leap-macos
           mkdir -p "$RUNNER_TEMP/tap/Casks"
-          cp build/blink.rb "$RUNNER_TEMP/tap/Casks/blink.rb"
-          brew style "$RUNNER_TEMP/tap/Casks/blink.rb"
+          cp build/leap.rb "$RUNNER_TEMP/tap/Casks/leap.rb"
+          brew style "$RUNNER_TEMP/tap/Casks/leap.rb"
 
       - name: Remove signing keychain
         if: always() && env.SIGNING_CERTIFICATE_P12 != ''

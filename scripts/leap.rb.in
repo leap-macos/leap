@@ -1,0 +1,19 @@
+cask "leap" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "https://github.com/@OWNER@/leap/releases/download/v#{version}/Leap-#{version}.dmg"
+  name "Leap"
+  desc "Instant switching between Spaces and apps"
+  homepage "https://github.com/@OWNER@/leap"
+
+  auto_updates true
+  depends_on arch: :arm64
+  depends_on macos: :tahoe
+
+  app "Leap.app"
+
+  uninstall quit: "io.github.leap-macos.leap"
+
+  zap trash: "~/Library/Preferences/io.github.leap-macos.leap.plist"
+end

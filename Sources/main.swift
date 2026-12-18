@@ -12,9 +12,9 @@ func runCommand(_ command: String) -> Int32 {
         SystemShortcuts.restoreFromPreferences()
         print("macOS Control-arrow Space shortcuts restored for this session.")
     case "version", "--version":
-        print("Blink \(blinkVersion)")
+        print("Leap \(leapVersion)")
     default:
-        FileHandle.standardError.write(Data("usage: Blink [left | right | list | restore-shortcuts | version]\n".utf8))
+        FileHandle.standardError.write(Data("usage: Leap [left | right | list | restore-shortcuts | version]\n".utf8))
         return 1
     }
     return 0

@@ -1,1 +1,1 @@
-let blinkVersion = "0.3.2"
+let leapVersion = "0.3.2"

@@ -51,7 +51,7 @@ final class Updates: NSObject, ObservableObject, SPUUpdaterDelegate {
     @objc(updater:willInstallUpdateOnQuit:immediateInstallationBlock:)
     func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
                  immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
-        log("installing Blink \(item.displayVersionString)")
+        log("installing Leap \(item.displayVersionString)")
         immediateInstallHandler()
         return true
     }

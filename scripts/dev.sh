@@ -2,9 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-RELEASE_ID="io.github.blink-macos.blink"
+RELEASE_ID="io.github.leap-macos.leap"
 DEV_ID="$RELEASE_ID.dev"
-DEV_APP="build/Blink Dev.app"
+DEV_APP="build/Leap Dev.app"
 
 is_running() {
     [ -n "$(lsappinfo find "bundleid=$1")" ]
@@ -26,7 +26,7 @@ RELEASE_PATH=""
 if is_running "$RELEASE_ID"; then
     RELEASE_PATH=$(lsappinfo info -only bundlepath "$(lsappinfo find "bundleid=$RELEASE_ID")" \
         | sed -n 's/.*="\(.*\)"$/\1/p')
-    echo "quitting installed Blink"
+    echo "quitting installed Leap"
     quit_app "$RELEASE_ID"
 fi
 quit_app "$DEV_ID"
@@ -52,5 +52,5 @@ log stream --style compact --level info --predicate "subsystem == \"$DEV_ID\"" &
 LOG_PID=$!
 
 open "$DEV_APP"
-echo "Blink Dev is running. Press Ctrl+C to stop it and return to the installed Blink."
+echo "Leap Dev is running. Press Ctrl+C to stop it and return to the installed Leap."
 wait "$LOG_PID"

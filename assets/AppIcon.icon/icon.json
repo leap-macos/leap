@@ -4,8 +4,8 @@
     {
       "layers" : [
         {
-          "image-name" : "bolt.png",
-          "name" : "bolt"
+          "image-name" : "spring.png",
+          "name" : "spring"
         }
       ],
       "shadow" : {

@@ -2,10 +2,10 @@ import Cocoa
 import Carbon.HIToolbox
 import OSLog
 
-private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "blink", category: "blink")
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "leap", category: "leap")
 
 func log(_ message: String) {
-    FileHandle.standardError.write(Data("blink: \(message)\n".utf8))
+    FileHandle.standardError.write(Data("leap: \(message)\n".utf8))
     logger.notice("\(message, privacy: .public)")
 }
 
@@ -19,13 +19,11 @@ enum Engine {
             arrows: spaces && Preferences.shortcutEnabled,
             numbers: spaces && Preferences.desktopNumbersEnabled))
         SwipeInterceptor.setActive(spaces && Preferences.swipeEnabled)
-        AppSpaceJump.isActive = running && Preferences.appsEnabled
     }
 
     static func stop() {
         HotKeys.apply(.off)
         SwipeInterceptor.setActive(false)
-        AppSpaceJump.isActive = false
     }
 }
 

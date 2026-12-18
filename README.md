@@ -1,18 +1,23 @@
 # Blink
 
 Instant Space switching for macOS. Blink replaces the slide animation when you move
-between Spaces with a keyboard shortcut or a three-finger swipe.
+between Spaces with a keyboard shortcut or a three-finger swipe, and when you switch to
+an app on another Space.
 
 Requires an Apple Silicon Mac with macOS 26.6 or later.
 
 ## Features
 
-- **Keyboard shortcut**: ⌃ ← / → by default, or ⌃⌥, ⌃⌘, ⌥⌘, ⌃⇧ with the arrows.
-  With ⌃ Blink takes over the macOS shortcut while it runs and gives it back when
-  paused or quit; any other choice leaves the macOS shortcut untouched.
+- **Arrow keys**: ⌃ ← / → by default, or ⌃⌥, ⌃⌘, ⌥⌘, ⌃⇧ with the arrows.
+- **Number keys** (off by default): ⌃ 1 … 9 goes straight to that Space.
+- With ⌃, Blink takes over the matching macOS shortcuts while it runs and restores
+  them as they were when paused or quit; other modifier keys leave them untouched.
 - **Three-finger swipe**: horizontal swipes switch instantly. Mission Control and App
   Exposé are not affected.
-- **Switch speed** (experimental): from instant to a short slide.
+- **App switching**: when you switch to an app whose windows are on another Space,
+  with ⌘ Tab, the Dock or any app switcher, Blink jumps there instantly.
+- Space switching and app switching can be turned on and off separately.
+- **Switch speed** (experimental): from instant to a short slide, for both.
 - **Settings window**, optional menu bar icon with the current Space number, and Open
   at Login.
 
@@ -63,7 +68,7 @@ Blink from **Privacy & Security → Accessibility**.
 
 ## Troubleshooting
 
-- **⌃ ← / → does nothing after Blink crashed**: Blink restores the macOS shortcuts
+- **⌃ ← / → or ⌃ 1 … 9 do nothing after Blink crashed**: Blink restores the macOS shortcuts
   when it quits normally. After a crash, run:
 
   ```sh
@@ -82,7 +87,7 @@ The app binary also works as a small CLI:
 ```sh
 /Applications/Blink.app/Contents/MacOS/Blink left | right       # switch one Space
 /Applications/Blink.app/Contents/MacOS/Blink list               # "Space 2 of 4"
-/Applications/Blink.app/Contents/MacOS/Blink restore-shortcuts  # re-enable ⌃ ← / →
+/Applications/Blink.app/Contents/MacOS/Blink restore-shortcuts  # restore the macOS ⌃ shortcuts
 /Applications/Blink.app/Contents/MacOS/Blink version
 ```
 

@@ -9,7 +9,7 @@ func runCommand(_ command: String) -> Int32 {
         guard let layout = SystemSpaces.currentLayout() else { return 1 }
         print(layout.position)
     case "restore-shortcuts":
-        SystemShortcuts.setSpaceArrowsEnabled(true)
+        SystemShortcuts.restoreFromPreferences()
         print("macOS Control-arrow Space shortcuts restored for this session.")
     case "version", "--version":
         print("Blink \(blinkVersion)")

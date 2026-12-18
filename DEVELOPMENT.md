@@ -52,16 +52,23 @@ there.
 | `Sources/SystemSpaces.swift` | Space list, active Space, window lookup, macOS shortcut toggle |
 | `Sources/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
 | `Sources/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
-| `Sources/Engine.swift` | Keyboard shortcut and trackpad swipe interception |
+| `Sources/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
+| `Sources/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
 | `Sources/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
 | `Sources/Views.swift`, `AppState.swift`, `Preferences.swift` | Settings and onboarding UI, live state, stored settings |
 | `Sources/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
 | `assets/AppIcon.icon` | Icon Composer document with light, dark and tinted appearances |
 | `scripts/` | Build, DMG and cask scripts, Info.plist and cask templates |
 
-Blink only turns off the macOS ⌃ ← / → shortcuts in the running session, and only
-while it is active with ⌃ selected. Pausing, choosing other modifiers, quitting or a
-termination signal restores them.
+Blink only turns off the macOS ⌃ ← / → and ⌃ 1 … 9 shortcuts (symbolic hot keys 79,
+81 and 118–126) in the running session, and only while the matching Blink shortcut is
+on with ⌃ selected. It saves each shortcut's state first and restores it on pause,
+another modifier choice, quit or a termination signal. `restore-shortcuts` reapplies
+the states saved in the macOS keyboard settings.
+
+The app jump reacts to `didActivateApplicationNotification`, which arrives about 25 ms
+after the switch, while macOS needs about 290 ms to change Spaces; Blink's jump lands
+in about 40 ms.
 
 ## Signing
 

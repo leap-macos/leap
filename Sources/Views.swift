@@ -102,9 +102,12 @@ struct GeneralSettingsView: View {
     }
 }
 
-struct ShortcutsSettingsView: View {
+struct SwitchingSettingsView: View {
     @ObservedObject var state = AppState.shared
-    @AppStorage(Preferences.Key.shortcutEnabled) private var shortcutEnabled = true
+    @AppStorage(Preferences.Key.spacesEnabled) private var spacesEnabled = true
+    @AppStorage(Preferences.Key.appsEnabled) private var appsEnabled = true
+    @AppStorage(Preferences.Key.shortcutEnabled) private var arrowsEnabled = true
+    @AppStorage(Preferences.Key.desktopNumbersEnabled) private var numbersEnabled = false
     @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.control
     @AppStorage(Preferences.Key.swipeEnabled) private var swipeEnabled = true
     @AppStorage(Preferences.Key.switchSpeed) private var switchSpeed = 0.0
@@ -112,36 +115,51 @@ struct ShortcutsSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: $shortcutEnabled) {
-                    Text("Keyboard shortcut")
-                    Text("Moves one Space left or right.")
+                Toggle(isOn: $spacesEnabled) {
+                    Text("Switch Spaces instantly")
+                    Text("Replaces the slide when you move between Spaces.")
                 }
-                Picker("Shortcut", selection: $modifiers) {
-                    ForEach(ShortcutModifiers.allCases) { option in
-                        Text("\(option.symbols) ← / →").tag(option)
+                Group {
+                    Toggle(isOn: $arrowsEnabled) {
+                        Text("Arrow keys")
+                        Text("\(modifiers.symbols) ← / → moves one Space left or right.")
+                    }
+                    Toggle(isOn: $numbersEnabled) {
+                        Text("Number keys")
+                        Text("\(modifiers.symbols) 1 … 9 goes straight to that Space.")
+                    }
+                    Picker("Modifier keys", selection: $modifiers) {
+                        ForEach(ShortcutModifiers.allCases) { option in
+                            Text(option.symbols).tag(option)
+                        }
+                    }
+                    .disabled(!arrowsEnabled && !numbersEnabled)
+                    Toggle(isOn: $swipeEnabled) {
+                        Text("Three-finger swipe")
+                        Text("Horizontal swipes use Blink. Mission Control and App Exposé are untouched.")
                     }
                 }
-                .disabled(!shortcutEnabled)
-                if shortcutEnabled && state.shortcutUnavailable {
-                    Label("\(modifiers.symbols) ← / → is already used by another app. Choose a different shortcut.",
+                .disabled(!spacesEnabled)
+                if spacesEnabled && state.shortcutUnavailable {
+                    Label("Some \(modifiers.symbols) shortcuts are already used by another app. Choose different modifier keys.",
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(Color.blinkOrange)
                 }
             } header: {
-                Text("Keyboard")
+                Text("Spaces")
             } footer: {
                 Text(modifiers.replacesSystemShortcut
-                     ? "While Blink runs, it replaces the animated macOS ⌃ ← / → shortcut and restores it when you pause or quit."
-                     : "The macOS ⌃ ← / → shortcut keeps its default animated behavior.")
+                     ? "While Blink runs, it replaces the matching animated macOS ⌃ shortcuts and restores them as they were when you pause or quit."
+                     : "The macOS ⌃ shortcuts keep their animated behavior.")
                     .foregroundStyle(.secondary)
             }
             Section {
-                Toggle(isOn: $swipeEnabled) {
-                    Text("Three-finger swipe")
-                    Text("Horizontal swipes use Blink. Mission Control and App Exposé are untouched.")
+                Toggle(isOn: $appsEnabled) {
+                    Text("Jump to an app's Space instantly")
+                    Text("When you switch to an app on another Space with ⌘ Tab, the Dock or any app switcher.")
                 }
             } header: {
-                Text("Trackpad")
+                Text("Apps")
             }
             Section {
                 Slider(value: $switchSpeed, in: 0...1) {
@@ -154,7 +172,7 @@ struct ShortcutsSettingsView: View {
             } header: {
                 Text("Switch Speed")
             } footer: {
-                Text("Experimental. Slower settings let macOS draw part of the slide; very low values may not switch at all.")
+                Text("Applies to Spaces and apps. Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
                     .foregroundStyle(.secondary)
             }
         }

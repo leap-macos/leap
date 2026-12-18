@@ -19,9 +19,21 @@ enum SpaceNavigator {
             return
         }
         let start = pendingIndex(on: layout) ?? layout.activeIndex
-        let target = start + (right ? 1 : -1)
+        go(to: start + (right ? 1 : -1), on: layout)
+    }
+
+    static func jump(toIndex target: Int) {
+        guard let layout = SystemSpaces.currentLayout() else { return }
+        go(to: target, on: layout)
+    }
+
+    private static func go(to target: Int, on layout: SpaceLayout) {
         guard layout.spaceIDs.indices.contains(target) else { return }
-        DockGesture.post(right: right)
+        let steps = target - (pendingIndex(on: layout) ?? layout.activeIndex)
+        guard steps != 0 else { return }
+        for _ in 0..<abs(steps) {
+            DockGesture.post(right: steps > 0)
+        }
         pending = PendingMove(index: target, displayIdentifier: layout.displayIdentifier, date: Date())
     }
 

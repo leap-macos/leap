@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         EmptySpaceGuard.install()
+        AppSpaceJump.install()
         installSignalHandlers()
         observeChanges()
         updateStatusItem()
@@ -213,7 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
         tabs.addTabViewItem(tab("General", "gearshape", GeneralSettingsView()))
-        tabs.addTabViewItem(tab("Shortcuts", "keyboard", ShortcutsSettingsView()))
+        tabs.addTabViewItem(tab("Switching", "bolt", SwitchingSettingsView()))
         tabs.addTabViewItem(tab("Permissions", "lock.shield", PermissionsSettingsView()))
         tabs.addTabViewItem(tab("About", "info.circle", AboutView()))
         return makeWindow(tabs, title: "Blink Settings")

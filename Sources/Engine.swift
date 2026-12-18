@@ -12,48 +12,86 @@ func log(_ message: String) {
 enum Engine {
     static func update() {
         let running = AXIsProcessTrusted() && Preferences.enabled
+        let spaces = running && Preferences.spacesEnabled
         DockGesture.velocityScale = Preferences.velocityScale
-        HotKeys.apply(running && Preferences.shortcutEnabled ? Preferences.shortcutModifiers : nil)
-        SwipeInterceptor.setActive(running && Preferences.swipeEnabled)
+        HotKeys.apply(HotKeys.Configuration(
+            modifiers: Preferences.shortcutModifiers,
+            arrows: spaces && Preferences.shortcutEnabled,
+            numbers: spaces && Preferences.desktopNumbersEnabled))
+        SwipeInterceptor.setActive(spaces && Preferences.swipeEnabled)
+        AppSpaceJump.isActive = running && Preferences.appsEnabled
     }
 
     static func stop() {
-        HotKeys.apply(nil)
+        HotKeys.apply(.off)
         SwipeInterceptor.setActive(false)
+        AppSpaceJump.isActive = false
     }
 }
 
 enum HotKeys {
+    struct Configuration: Equatable {
+        var modifiers: ShortcutModifiers
+        var arrows: Bool
+        var numbers: Bool
+
+        static let off = Configuration(modifiers: .control, arrows: false, numbers: false)
+    }
+
     private(set) static var registrationFailed = false
-    private static var active: ShortcutModifiers?
+    private static var active = Configuration.off
     private static var references: [EventHotKeyRef] = []
     private static var handlerInstalled = false
-    private static var systemArrowsDisabled = false
     private static let signature: OSType = 0x424C_4E4B
     private static let leftID: UInt32 = 1
     private static let rightID: UInt32 = 2
+    private static let firstDesktopID: UInt32 = 101
+    private static let numberKeys = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5,
+                                     kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9]
 
-    static func apply(_ modifiers: ShortcutModifiers?) {
-        guard modifiers != active else { return }
+    static func apply(_ configuration: Configuration) {
+        guard configuration != active else { return }
         installHandlerIfNeeded()
         unregisterAll()
-        setSystemArrowsDisabled(modifiers?.replacesSystemShortcut == true)
-        active = modifiers
-        if let modifiers { register(modifiers) }
+        active = configuration
+        SystemShortcuts.suppress(systemShortcutsReplaced(by: configuration))
+        if configuration.arrows {
+            register(kVK_LeftArrow, id: leftID, modifiers: configuration.modifiers)
+            register(kVK_RightArrow, id: rightID, modifiers: configuration.modifiers)
+        }
+        if configuration.numbers {
+            for (offset, key) in numberKeys.enumerated() {
+                register(key, id: firstDesktopID + UInt32(offset), modifiers: configuration.modifiers)
+            }
+        }
     }
 
-    private static func register(_ modifiers: ShortcutModifiers) {
-        for (id, key) in [(leftID, kVK_LeftArrow), (rightID, kVK_RightArrow)] {
-            var reference: EventHotKeyRef?
-            let status = RegisterEventHotKey(UInt32(key), modifiers.carbonFlags,
-                                             EventHotKeyID(signature: signature, id: id),
-                                             GetApplicationEventTarget(), 0, &reference)
-            guard status == noErr, let reference else {
-                registrationFailed = true
-                log("could not register \(modifiers.symbols) arrow shortcut (status \(status))")
-                continue
-            }
-            references.append(reference)
+    private static func systemShortcutsReplaced(by configuration: Configuration) -> Set<Int32> {
+        guard configuration.modifiers.replacesSystemShortcut else { return [] }
+        var hotKeys: Set<Int32> = []
+        if configuration.arrows { hotKeys.formUnion(SystemShortcuts.spaceArrows) }
+        if configuration.numbers { hotKeys.formUnion(SystemShortcuts.desktopNumbers) }
+        return hotKeys
+    }
+
+    private static func register(_ key: Int, id: UInt32, modifiers: ShortcutModifiers) {
+        var reference: EventHotKeyRef?
+        let status = RegisterEventHotKey(UInt32(key), modifiers.carbonFlags,
+                                         EventHotKeyID(signature: signature, id: id),
+                                         GetApplicationEventTarget(), 0, &reference)
+        guard status == noErr, let reference else {
+            registrationFailed = true
+            log("could not register a \(modifiers.symbols) shortcut (key \(key), status \(status))")
+            return
+        }
+        references.append(reference)
+    }
+
+    private static func handle(_ id: UInt32) {
+        switch id {
+        case leftID: SpaceNavigator.move(right: false)
+        case rightID: SpaceNavigator.move(right: true)
+        default: SpaceNavigator.jump(toIndex: Int(id - firstDesktopID))
         }
     }
 
@@ -61,12 +99,6 @@ enum HotKeys {
         references.forEach { UnregisterEventHotKey($0) }
         references.removeAll()
         registrationFailed = false
-    }
-
-    private static func setSystemArrowsDisabled(_ disabled: Bool) {
-        guard disabled != systemArrowsDisabled else { return }
-        SystemShortcuts.setSpaceArrowsEnabled(!disabled)
-        systemArrowsDisabled = disabled
     }
 
     private static func installHandlerIfNeeded() {
@@ -79,7 +111,7 @@ enum HotKeys {
                                            EventParamType(typeEventHotKeyID), nil,
                                            MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
             guard status == noErr, hotKey.signature == HotKeys.signature else { return status }
-            SpaceNavigator.move(right: hotKey.id == HotKeys.rightID)
+            HotKeys.handle(hotKey.id)
             return noErr
         }, 1, &pressed, nil, nil)
     }

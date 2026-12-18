@@ -1,0 +1,18 @@
+cask "blink" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "https://github.com/@OWNER@/blink/releases/download/v#{version}/Blink-#{version}.dmg"
+  name "Blink"
+  desc "Instant Space switching"
+  homepage "https://github.com/@OWNER@/blink"
+
+  depends_on arch: :arm64
+  depends_on macos: :tahoe
+
+  app "Blink.app"
+
+  uninstall quit: "io.github.blink-macos.blink"
+
+  zap trash: "~/Library/Preferences/io.github.blink-macos.blink.plist"
+end

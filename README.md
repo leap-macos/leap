@@ -1,0 +1,94 @@
+# Blink
+
+Instant Space switching for macOS. Blink replaces the slide animation when you move
+between Spaces with a keyboard shortcut or a three-finger swipe.
+
+Requires an Apple Silicon Mac with macOS 26.6 or later.
+
+## Features
+
+- **Keyboard shortcut**: ⌃ ← / → by default, or ⌃⌥, ⌃⌘, ⌥⌘, ⌃⇧ with the arrows.
+  With ⌃ Blink takes over the macOS shortcut while it runs and gives it back when
+  paused or quit; any other choice leaves the macOS shortcut untouched.
+- **Three-finger swipe**: horizontal swipes switch instantly. Mission Control and App
+  Exposé are not affected.
+- **Switch speed** (experimental): from instant to a short slide.
+- **Settings window**, optional menu bar icon with the current Space number, and Open
+  at Login.
+
+## Install
+
+### Homebrew
+
+```sh
+brew install --cask blink-macos/tap/blink
+```
+
+### DMG
+
+Download `Blink-<version>.dmg` from the
+[releases](https://github.com/blink-macos/blink/releases), open it and drag
+Blink to Applications.
+
+### First launch
+
+Blink is not notarized by Apple yet, so macOS blocks the first launch:
+
+1. Open Blink. macOS says it cannot verify the app; close the message.
+2. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**
+   next to the Blink message, then confirm.
+3. Blink shows its welcome window. Click **Allow Accessibility…** and turn on Blink in
+   **Privacy & Security → Accessibility**. Blink relaunches by itself.
+
+Until the permission is granted, Blink changes nothing and the macOS shortcuts keep
+working as usual.
+
+## Update
+
+```sh
+brew upgrade --cask blink
+```
+
+Or download the new DMG and replace the app in Applications.
+
+## Uninstall
+
+```sh
+brew uninstall --cask blink          # add --zap to also remove settings
+```
+
+Or quit Blink from its menu and move `Blink.app` to the Trash. You can also remove
+Blink from **Privacy & Security → Accessibility**.
+
+## Troubleshooting
+
+- **⌃ ← / → does nothing after Blink crashed**: Blink restores the macOS shortcuts
+  when it quits normally. After a crash, run:
+
+  ```sh
+  /Applications/Blink.app/Contents/MacOS/Blink restore-shortcuts
+  ```
+
+- **Blink asks for Accessibility again after an update**: remove the old Blink entry
+  in **Privacy & Security → Accessibility** with "−", then allow it again.
+- **Spaces switch in an unexpected order**: turn off "Automatically rearrange Spaces
+  based on most recent use" in **System Settings → Desktop & Dock**.
+
+## Command line
+
+The app binary also works as a small CLI:
+
+```sh
+/Applications/Blink.app/Contents/MacOS/Blink left | right       # switch one Space
+/Applications/Blink.app/Contents/MacOS/Blink list               # "Space 2 of 4"
+/Applications/Blink.app/Contents/MacOS/Blink restore-shortcuts  # re-enable ⌃ ← / →
+/Applications/Blink.app/Contents/MacOS/Blink version
+```
+
+## Development
+
+See [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## License
+
+[MIT](LICENSE)

@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
-VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
+VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/App/Version.swift)
 NAME="Leap"
 BUNDLE_ID="io.github.leap-macos.leap"
 if [ "${1:-}" = "--dev" ]; then
@@ -20,7 +20,7 @@ SPARKLE=$(scripts/fetch-sparkle.sh)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$RESOURCES" "$FRAMEWORKS"
 
-swiftc Sources/*.swift -O -target "arm64-apple-macos$DEPLOYMENT_TARGET" -o "$APP/Contents/MacOS/Leap" \
+swiftc Sources/*/*.swift -O -target "arm64-apple-macos$DEPLOYMENT_TARGET" -o "$APP/Contents/MacOS/Leap" \
     -F /System/Library/PrivateFrameworks -framework SkyLight \
     -F "$SPARKLE" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 

@@ -36,7 +36,7 @@ Leap Dev, streams its log, and on Ctrl+C quits Leap Dev and reopens the installe
 Leap. Leap Dev has no updater. Grant it Accessibility once: the Apple Development
 signature keeps the grant across rebuilds.
 
-The version lives in `Sources/Version.swift`. The app targets arm64 and macOS 26;
+The version lives in `Sources/App/Version.swift`. The app targets arm64 and macOS 26;
 `LSMinimumSystemVersion` is 26.6 because earlier 26.x releases can leave a blank Space
 after an instant switch.
 
@@ -49,13 +49,13 @@ there.
 
 | Path | Contents |
 |---|---|
-| `Sources/SystemSpaces.swift` | Space list, active Space, window lookup, macOS shortcut toggle |
-| `Sources/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
-| `Sources/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
-| `Sources/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
-| `Sources/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
-| `Sources/Views.swift`, `AppState.swift`, `Preferences.swift` | Settings and onboarding UI, live state, stored settings |
-| `Sources/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
+| `Sources/System/SystemSpaces.swift` | Space list, active Space, window lookup, macOS shortcut toggle |
+| `Sources/System/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
+| `Sources/Switching/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
+| `Sources/Switching/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
+| `Sources/App/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
+| `Sources/UI/Views.swift`, `Sources/App/AppState.swift`, `Sources/App/Preferences.swift` | Settings and onboarding UI, live state, stored settings |
+| `Sources/App/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
 | `assets/AppIcon.icon` | Icon Composer document with light, dark and tinted appearances |
 | `scripts/` | Build, DMG and cask scripts, Info.plist and cask templates |
 
@@ -230,7 +230,7 @@ Source: [GitHub Actions runner pricing](https://docs.github.com/en/billing/refer
 
 ## Releasing
 
-1. Bump `leapVersion` in `Sources/Version.swift` and commit.
+1. Bump `leapVersion` in `Sources/App/Version.swift` and commit.
 2. Tag and push:
 
    ```sh

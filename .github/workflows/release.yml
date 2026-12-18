@@ -25,7 +25,7 @@ jobs:
 
       - name: Check tag matches version
         run: |
-          VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
+          VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/App/Version.swift)
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match leapVersion $VERSION" >&2
             exit 1

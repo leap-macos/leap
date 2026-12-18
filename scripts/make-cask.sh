@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OWNER="${1:?usage: make-cask.sh <github-owner>}"
-VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
+VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/App/Version.swift)
 DMG="build/Leap-$VERSION.dmg"
 CASK="build/leap.rb"
 

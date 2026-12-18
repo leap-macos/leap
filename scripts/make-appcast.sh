@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 : "${SPARKLE_PRIVATE_KEY:?}"
 OWNER="${1:?usage: make-appcast.sh <github-owner>}"
 
-VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
+VERSION=$(sed -n 's/^let leapVersion = "\(.*\)"$/\1/p' Sources/App/Version.swift)
 DMG="build/Leap-$VERSION.dmg"
 APPCAST="build/appcast.xml"
 SPARKLE=$(scripts/fetch-sparkle.sh)

@@ -49,6 +49,7 @@ struct AccessibilityStatusRow: View {
 
 struct GeneralSettingsView: View {
     @ObservedObject var state = AppState.shared
+    @ObservedObject var updates = Updates.shared
     @AppStorage(Preferences.Key.enabled) private var enabled = true
     @AppStorage(Preferences.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Preferences.Key.showSpaceNumber) private var showSpaceNumber = true
@@ -79,6 +80,19 @@ struct GeneralSettingsView: View {
             } footer: {
                 Text("When the icon is hidden, open Blink again to show this window.")
                     .foregroundStyle(.secondary)
+            }
+            Section("Updates") {
+                Toggle("Check for updates automatically", isOn: Binding(
+                    get: { updates.automaticallyChecks },
+                    set: { updates.automaticallyChecks = $0 }
+                ))
+                HStack {
+                    Text("Version \(blinkVersion)")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Check for Updates…") { updates.checkForUpdates() }
+                        .disabled(!updates.canCheck)
+                }
             }
         }
         .formStyle(.grouped)

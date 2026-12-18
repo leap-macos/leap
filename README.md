@@ -45,11 +45,12 @@ working as usual.
 
 ## Update
 
-```sh
-brew upgrade --cask blink
-```
+Blink checks for updates once a day and offers to install them; it relaunches by
+itself after updating. Choose **Check for Updates…** in the menu bar icon to check now,
+or turn automatic checks off in **Settings → General**.
 
-Or download the new DMG and replace the app in Applications.
+Blink 0.1.0 has no updater: replace it once with a newer version, by downloading the
+DMG or with `brew upgrade --cask blink`.
 
 ## Uninstall
 
@@ -91,4 +92,5 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Updates are delivered with [Sparkle](https://sparkle-project.org)
+(MIT); its license ships inside the app as `Sparkle-LICENSE.txt`.

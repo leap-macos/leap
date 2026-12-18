@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         installSignalHandlers()
         observeChanges()
         updateStatusItem()
+        Updates.shared.start()
 
         if AXIsProcessTrusted() {
             Engine.update()
@@ -150,6 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(action("Allow Accessibility…", #selector(showOnboardingFromMenu)))
         }
         menu.addItem(action("Settings…", #selector(showSettingsFromMenu), key: ","))
+        menu.addItem(action("Check for Updates…", #selector(checkForUpdates)))
         menu.addItem(.separator())
         menu.addItem(action("Quit Blink", #selector(quit), key: "q"))
     }
@@ -176,6 +178,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func showOnboardingFromMenu() {
         showOnboarding()
+    }
+
+    @objc private func checkForUpdates() {
+        Updates.shared.checkForUpdates()
     }
 
     @objc private func quit() {

@@ -7,13 +7,21 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 VERSION=$(sed -n 's/^let blinkVersion = "\(.*\)"$/\1/p' Sources/Version.swift)
 APP="build/Blink.app"
 RESOURCES="$APP/Contents/Resources"
+FRAMEWORKS="$APP/Contents/Frameworks"
 DEPLOYMENT_TARGET="26.0"
+SPARKLE=$(scripts/fetch-sparkle.sh)
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$RESOURCES"
+mkdir -p "$APP/Contents/MacOS" "$RESOURCES" "$FRAMEWORKS"
 
 swiftc Sources/*.swift -O -target "arm64-apple-macos$DEPLOYMENT_TARGET" -o "$APP/Contents/MacOS/Blink" \
-    -F /System/Library/PrivateFrameworks -framework SkyLight
+    -F /System/Library/PrivateFrameworks -framework SkyLight \
+    -F "$SPARKLE" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks
+
+SPARKLE_FRAMEWORK="$FRAMEWORKS/Sparkle.framework"
+ditto "$SPARKLE/Sparkle.framework" "$SPARKLE_FRAMEWORK"
+rm -rf "$SPARKLE_FRAMEWORK/XPCServices" "$SPARKLE_FRAMEWORK/Versions/B/XPCServices"
+cp "$SPARKLE/LICENSE" "$RESOURCES/Sparkle-LICENSE.txt"
 
 sed "s/@VERSION@/$VERSION/g" scripts/Info.plist.in > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
@@ -27,7 +35,10 @@ for variant in light dark; do
 done
 
 IDENTITY="${BLINK_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -n 1)}"
-codesign --force --sign "${IDENTITY:--}" "$APP"
+for code in "$SPARKLE_FRAMEWORK/Versions/B/Autoupdate" "$SPARKLE_FRAMEWORK/Versions/B/Updater.app" \
+    "$SPARKLE_FRAMEWORK" "$APP"; do
+    codesign --force --sign "${IDENTITY:--}" "$code"
+done
 echo "signed with: ${IDENTITY:-ad-hoc}"
 
 echo "$APP"

@@ -23,6 +23,7 @@ Both are public and Blink is MIT licensed (`LICENSE`).
 ./scripts/build-app.sh              # build/Blink.app
 ./scripts/make-dmg.sh               # build/Blink-<version>.dmg (builds the app first)
 ./scripts/make-cask.sh blink-macos   # build/blink.rb for the tap
+./scripts/make-appcast.sh blink-macos   # build/appcast.xml, needs SPARKLE_PRIVATE_KEY
 swift scripts/make-icon.swift assets   # regenerate the icon artwork
 open build/Blink.app
 ```
@@ -30,6 +31,11 @@ open build/Blink.app
 The version lives in `Sources/Version.swift`. The app targets arm64 and macOS 26;
 `LSMinimumSystemVersion` is 26.6 because earlier 26.x releases can leave a blank Space
 after an instant switch.
+
+`scripts/fetch-sparkle.sh` downloads the pinned Sparkle release into `build/` and checks
+its SHA-256; the build embeds the framework without its XPC services, which only
+sandboxed apps need. To upgrade Sparkle, change `SPARKLE_VERSION` and `SPARKLE_SHA256`
+there.
 
 ## Code layout
 
@@ -41,6 +47,7 @@ after an instant switch.
 | `Sources/Engine.swift` | Keyboard shortcut and trackpad swipe interception |
 | `Sources/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
 | `Sources/Views.swift`, `AppState.swift`, `Preferences.swift` | Settings and onboarding UI, live state, stored settings |
+| `Sources/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
 | `assets/AppIcon.icon` | Icon Composer document with light, dark and tinted appearances |
 | `scripts/` | Build, DMG and cask scripts, Info.plist and cask templates |
 
@@ -115,6 +122,7 @@ requests from forks.
 | `TAP_DEPLOY_KEY` | yes | Private half of the SSH deploy key that can write to `blink-macos/homebrew-tap` |
 | `SIGNING_CERTIFICATE_P12` | yes | Base64 of the "Blink Release Signing" certificate and key as `.p12` |
 | `SIGNING_CERTIFICATE_PASSWORD` | yes | Password of that `.p12` |
+| `SPARKLE_PRIVATE_KEY` | yes | Base64 ed25519 key that signs updates; its public half is `SUPublicEDKey` in `scripts/Info.plist.in` |
 
 The tap is updated over SSH with a deploy key: it never expires and can only write to
 the tap. Deploy keys must be allowed in the organization settings (Member privileges →
@@ -179,6 +187,27 @@ with `security`.
 When you join the paid Apple Developer Program, switch to a Developer ID certificate
 (see Notarization); users grant Accessibility once more at that switch.
 
+### Updates
+
+Each release attaches `appcast.xml` next to the DMG. The app reads
+`releases/latest/download/appcast.xml` and installs an update only if the DMG matches
+the EdDSA signature in the feed, so only someone with `SPARKLE_PRIVATE_KEY` can ship
+an update. The cask declares `auto_updates true`, so Homebrew leaves upgrades to the app.
+
+If the key is lost, installed copies can no longer update themselves: users would have
+to download a release once by hand. To create a key without storing it in the keychain:
+
+```sh
+nix shell nixpkgs#openssl -c sh -c '
+openssl genpkey -algorithm ed25519 -out key.pem
+openssl pkey -in key.pem -outform DER | tail -c 32 | base64 > private.key
+openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64'
+gh secret set SPARKLE_PRIVATE_KEY -R blink-macos/blink < private.key
+rm key.pem private.key
+```
+
+Put the printed public key in `SUPublicEDKey`.
+
 ### Cost
 
 Standard GitHub-hosted runners, `macos-26` included, are free in public repositories.
@@ -195,7 +224,7 @@ Source: [GitHub Actions runner pricing](https://docs.github.com/en/billing/refer
    git push origin main v<version>
    ```
 
-3. Watch the Release workflow, then check: `brew update && brew upgrade --cask blink`.
+3. Watch the Release workflow, then use **Check for Updates…** in an installed copy.
 
 ### Manual release
 
@@ -204,7 +233,8 @@ If CI is unavailable:
 ```sh
 ./scripts/make-dmg.sh
 ./scripts/make-cask.sh blink-macos
-gh release create v<version> build/Blink-<version>.dmg \
+SPARKLE_PRIVATE_KEY=... ./scripts/make-appcast.sh blink-macos
+gh release create v<version> build/Blink-<version>.dmg build/appcast.xml \
     --repo blink-macos/blink --title "Blink <version>" --generate-notes
 ```
 

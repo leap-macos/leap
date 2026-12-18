@@ -7,6 +7,7 @@ cask "blink" do
   desc "Instant Space switching"
   homepage "https://github.com/@OWNER@/blink"
 
+  auto_updates true
   depends_on arch: :arm64
   depends_on macos: :tahoe
 

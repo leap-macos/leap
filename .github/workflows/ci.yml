@@ -17,6 +17,7 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       SIGNING_CERTIFICATE_P12: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
       SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+      SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +41,10 @@ jobs:
       - name: Check signature
         if: env.SIGNING_CERTIFICATE_P12 != ''
         run: ./scripts/check-signature.sh
+
+      - name: Check update feed
+        if: env.SPARKLE_PRIVATE_KEY != ''
+        run: ./scripts/make-appcast.sh blink-macos
 
       - name: Check cask
         run: |

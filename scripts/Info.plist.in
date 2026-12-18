@@ -22,5 +22,11 @@
     <string>26.6</string>
     <key>LSUIElement</key>
     <true/>
+    <key>SUFeedURL</key>
+    <string>https://github.com/blink-macos/blink/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>gZ1g9ByGnPlylSboKdw4n5nHBPIfb7IBNQTFvcnPuzE=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
 </dict>
 </plist>

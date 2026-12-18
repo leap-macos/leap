@@ -12,6 +12,9 @@ func runCommand(_ command: String) -> Int32 {
         SystemShortcuts.restoreFromPreferences()
         AppFollowRule.restore()
         print("macOS Control-arrow Space shortcuts and app Space switching restored for this session.")
+    case "watchdog":
+        guard let pid = CommandLine.arguments.dropFirst(2).first.flatMap({ pid_t($0) }) else { return 1 }
+        Watchdog.wait(for: pid)
     case "version", "--version":
         print("Leap \(leapVersion)")
     default:

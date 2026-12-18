@@ -54,6 +54,7 @@ there.
 | `Sources/Switching/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
 | `Sources/Switching/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
 | `Sources/Switching/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
+| `Sources/App/Watchdog.swift` | Helper process that restores the macOS state if Leap dies |
 | `Sources/System/AppFollowRule.swift` | Session override of the macOS "switch to a Space with open windows" rule |
 | `Sources/UI/SpringIcon.swift` | Menu bar spring icon |
 | `Sources/App/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
@@ -81,6 +82,12 @@ launch and with `restore-shortcuts`, and turns the rule off again when System Se
 posts `com.apple.AppleSpacesSwitchOnActivate` while it runs. When the app's Space is on a
 display other than the pointer's, Leap moves the pointer there for 150 ms, because the
 Dock applies the gesture to the display under the pointer.
+
+Both overrides live only in the WindowServer session, so a crash or force quit would
+leave them off. At launch Leap starts `Leap watchdog <pid>`, a copy of its own binary
+that waits for that process to exit for any reason and then restores the ⌃ shortcuts
+and the app rule from the saved settings, unless another Leap instance (for example
+after an update) is already running.
 
 ## Signing
 

@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         EmptySpaceGuard.install()
         AppSpaceJump.install()
+        Watchdog.start()
         installSignalHandlers()
         observeChanges()
         updateStatusItem()

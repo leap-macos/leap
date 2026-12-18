@@ -76,7 +76,8 @@ Leap from **Privacy & Security → Accessibility**.
 ## Troubleshooting
 
 - **⌃ ← / → or ⌃ 1 … 9 do nothing, or switching to an app no longer changes Space, after
-  Leap crashed**: Leap restores both when it quits normally. After a crash, run:
+  Leap crashed**: Leap restores both when it quits, and a small watchdog process restores
+  them even if Leap crashes or is force quit. If they still do not work, run:
 
   ```sh
   /Applications/Leap.app/Contents/MacOS/Leap restore-shortcuts

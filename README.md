@@ -1,6 +1,6 @@
 # Blink
 
-Instant Space switching for macOS. Blink replaces the slide animation when you move
+Instant switching for macOS. Blink replaces the slide animation when you move
 between Spaces with a keyboard shortcut or a three-finger swipe, and when you switch to
 an app on another Space.
 

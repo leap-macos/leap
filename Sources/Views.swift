@@ -217,7 +217,7 @@ struct AboutView: View {
                 .font(.title.bold())
             Text("Version \(blinkVersion)")
                 .foregroundStyle(.secondary)
-            Text("Instant Space switching for macOS.")
+            Text("Instant switching for macOS.")
             Button("Quit Blink") { NSApp.terminate(nil) }
                 .padding(.top, 8)
         }
@@ -234,7 +234,7 @@ struct OnboardingView: View {
             AppIconView(size: 96)
             Text("Welcome to Blink")
                 .font(.largeTitle.bold())
-            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe.")
+            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe, and jump straight to apps on other Spaces.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 

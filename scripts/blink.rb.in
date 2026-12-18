@@ -4,7 +4,7 @@ cask "blink" do
 
   url "https://github.com/@OWNER@/blink/releases/download/v#{version}/Blink-#{version}.dmg"
   name "Blink"
-  desc "Instant Space switching"
+  desc "Instant switching between Spaces and apps"
   homepage "https://github.com/@OWNER@/blink"
 
   auto_updates true

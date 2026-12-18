@@ -10,7 +10,8 @@ func runCommand(_ command: String) -> Int32 {
         print(layout.position)
     case "restore-shortcuts":
         SystemShortcuts.restoreFromPreferences()
-        print("macOS Control-arrow Space shortcuts restored for this session.")
+        AppFollowRule.restore()
+        print("macOS Control-arrow Space shortcuts and app Space switching restored for this session.")
     case "version", "--version":
         print("Leap \(leapVersion)")
     default:

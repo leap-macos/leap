@@ -1,0 +1,43 @@
+import Cocoa
+
+enum AppSpaceJump {
+    static var isActive = false {
+        didSet { AppFollowRule.setOverridden(isActive) }
+    }
+
+    static func install() {
+        AppFollowRule.restore()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { note in
+            guard isActive,
+                  let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  app.processIdentifier != getpid()
+            else { return }
+            jump(to: app)
+        }
+    }
+
+    private static func jump(to app: NSRunningApplication) {
+        let appSpaces = SystemSpaces.spaceIDs(forProcess: app.processIdentifier)
+        let layouts = SystemSpaces.allLayouts()
+        guard !appSpaces.isEmpty,
+              !layouts.contains(where: { appSpaces.contains($0.activeSpaceID) }),
+              let (layout, target) = nearestSpace(of: appSpaces, in: layouts)
+        else { return }
+        log("jumping to Space \(target + 1) for \(app.localizedName ?? "app")")
+        SpaceNavigator.jump(toIndex: target, on: layout)
+    }
+
+    private static func nearestSpace(of appSpaces: Set<UInt64>, in layouts: [SpaceLayout]) -> (SpaceLayout, Int)? {
+        let pointerDisplay = SystemSpaces.pointerDisplayIdentifier()
+        let ordered = layouts.sorted { first, _ in first.displayIdentifier == pointerDisplay }
+        for layout in ordered {
+            let indices = layout.spaceIDs.indices.filter { appSpaces.contains(layout.spaceIDs[$0]) }
+            if let target = indices.min(by: { abs($0 - layout.activeIndex) < abs($1 - layout.activeIndex) }) {
+                return (layout, target)
+            }
+        }
+        return nil
+    }
+}

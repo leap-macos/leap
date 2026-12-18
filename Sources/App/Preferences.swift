@@ -37,6 +37,7 @@ enum Preferences {
     enum Key {
         static let enabled = "enabled"
         static let spacesEnabled = "spacesEnabled"
+        static let appsEnabled = "appsEnabled"
         static let desktopNumbersEnabled = "desktopNumbersEnabled"
         static let shortcutEnabled = "shortcutEnabled"
         static let swipeEnabled = "swipeEnabled"
@@ -52,6 +53,7 @@ enum Preferences {
         defaults.register(defaults: [
             Key.enabled: true,
             Key.spacesEnabled: true,
+            Key.appsEnabled: true,
             Key.desktopNumbersEnabled: false,
             Key.shortcutEnabled: true,
             Key.swipeEnabled: true,
@@ -68,6 +70,7 @@ enum Preferences {
     }
 
     static var spacesEnabled: Bool { defaults.bool(forKey: Key.spacesEnabled) }
+    static var appsEnabled: Bool { defaults.bool(forKey: Key.appsEnabled) }
     static var desktopNumbersEnabled: Bool { defaults.bool(forKey: Key.desktopNumbersEnabled) }
     static var shortcutEnabled: Bool { defaults.bool(forKey: Key.shortcutEnabled) }
     static var swipeEnabled: Bool { defaults.bool(forKey: Key.swipeEnabled) }

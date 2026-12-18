@@ -53,6 +53,9 @@ there.
 | `Sources/System/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
 | `Sources/Switching/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
 | `Sources/Switching/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
+| `Sources/Switching/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
+| `Sources/System/AppFollowRule.swift` | Session override of the macOS "switch to a Space with open windows" rule |
+| `Sources/UI/SpringIcon.swift` | Menu bar spring icon |
 | `Sources/App/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
 | `Sources/UI/Views.swift`, `Sources/App/AppState.swift`, `Sources/App/Preferences.swift` | Settings and onboarding UI, live state, stored settings |
 | `Sources/App/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
@@ -65,9 +68,19 @@ on with ⌃ selected. It saves each shortcut's state first and restores it on pa
 another modifier choice, quit or a termination signal. `restore-shortcuts` reapplies
 the states saved in the macOS keyboard settings.
 
-The app jump reacts to `didActivateApplicationNotification`, which arrives about 25 ms
-after the switch, while macOS needs about 290 ms to change Spaces; Leap's jump lands
-in about 40 ms.
+For app switching, the Dock itself starts an animated Space switch when an activated
+app's windows are on another Space. Reacting to `didActivateApplicationNotification` is
+a race the Dock sometimes wins, so Leap removes the trigger instead: while app switching
+is on, it calls `SLSSessionSetCurrentSessionWorkspacePreferences` with
+`WorkspaceSwitchOnAppActivation = false`, the same call System Settings makes for "When
+switching to an application, switch to a Space with open windows". It changes only the
+running session, not `AppleSpacesSwitchOnActivate`. With the rule off, macOS never
+changes Space on activation, full-screen Spaces included, and Leap jumps on its own in
+about 40 ms. Leap restores the saved setting on pause, quit, a termination signal, at
+launch and with `restore-shortcuts`, and turns the rule off again when System Settings
+posts `com.apple.AppleSpacesSwitchOnActivate` while it runs. When the app's Space is on a
+display other than the pointer's, Leap moves the pointer there for 150 ms, because the
+Dock applies the gesture to the display under the pointer.
 
 ## Signing
 

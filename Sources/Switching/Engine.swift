@@ -19,11 +19,13 @@ enum Engine {
             arrows: spaces && Preferences.shortcutEnabled,
             numbers: spaces && Preferences.desktopNumbersEnabled))
         SwipeInterceptor.setActive(spaces && Preferences.swipeEnabled)
+        AppSpaceJump.isActive = running && Preferences.appsEnabled
     }
 
     static func stop() {
         HotKeys.apply(.off)
         SwipeInterceptor.setActive(false)
+        AppSpaceJump.isActive = false
     }
 }
 

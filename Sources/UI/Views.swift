@@ -109,6 +109,7 @@ struct GeneralSettingsView: View {
 struct SwitchingSettingsView: View {
     @ObservedObject var state = AppState.shared
     @AppStorage(Preferences.Key.spacesEnabled) private var spacesEnabled = true
+    @AppStorage(Preferences.Key.appsEnabled) private var appsEnabled = true
     @AppStorage(Preferences.Key.shortcutEnabled) private var arrowsEnabled = true
     @AppStorage(Preferences.Key.desktopNumbersEnabled) private var numbersEnabled = false
     @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.control
@@ -157,6 +158,14 @@ struct SwitchingSettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                Toggle(isOn: $appsEnabled) {
+                    Text("Jump to an app's Space instantly")
+                    Text("When you switch to an app on another Space with ⌘ Tab, the Dock or any app switcher.")
+                }
+            } header: {
+                Text("Apps")
+            }
+            Section {
                 Slider(value: $switchSpeed, in: 0...1) {
                     Text("Speed")
                 } minimumValueLabel: {
@@ -167,7 +176,7 @@ struct SwitchingSettingsView: View {
             } header: {
                 Text("Switch Speed")
             } footer: {
-                Text("Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
+                Text("Applies to Spaces and apps. Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -224,7 +233,7 @@ struct OnboardingView: View {
             AppIconView(size: 96)
             Text("Welcome to Leap")
                 .font(.largeTitle.bold())
-            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe.")
+            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe, and jump straight to apps on other Spaces.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 

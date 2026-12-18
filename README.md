@@ -1,7 +1,8 @@
 # Leap
 
 Instant switching for macOS. Leap replaces the slide animation when you move
-between Spaces with a keyboard shortcut or a three-finger swipe.
+between Spaces with a keyboard shortcut or a three-finger swipe, and when you switch to
+an app on another Space.
 
 Requires an Apple Silicon Mac with macOS 26.6 or later.
 
@@ -13,7 +14,13 @@ Requires an Apple Silicon Mac with macOS 26.6 or later.
   them as they were when paused or quit; other modifier keys leave them untouched.
 - **Three-finger swipe**: horizontal swipes switch instantly. Mission Control and App
   Exposé are not affected.
-- **Switch speed** (experimental): from instant to a short slide.
+- **App switching**: when you switch to an app whose windows are on another Space,
+  with ⌘ Tab, the Dock or any app switcher, Leap jumps there instantly. While it runs,
+  Leap takes over the macOS "When switching to an application, switch to a Space with
+  open windows" behavior and restores it when paused or quit; your setting is never
+  changed.
+- Space switching and app switching can be turned on and off separately.
+- **Switch speed** (experimental): from instant to a short slide, for both.
 - **Settings window**, optional menu bar icon with the current Space number, and Open
   at Login.
 
@@ -68,8 +75,8 @@ Leap from **Privacy & Security → Accessibility**.
 
 ## Troubleshooting
 
-- **⌃ ← / → or ⌃ 1 … 9 do nothing after Leap crashed**: Leap restores the macOS shortcuts
-  when it quits normally. After a crash, run:
+- **⌃ ← / → or ⌃ 1 … 9 do nothing, or switching to an app no longer changes Space, after
+  Leap crashed**: Leap restores both when it quits normally. After a crash, run:
 
   ```sh
   /Applications/Leap.app/Contents/MacOS/Leap restore-shortcuts
@@ -87,7 +94,7 @@ The app binary also works as a small CLI:
 ```sh
 /Applications/Leap.app/Contents/MacOS/Leap left | right       # switch one Space
 /Applications/Leap.app/Contents/MacOS/Leap list               # "Space 2 of 4"
-/Applications/Leap.app/Contents/MacOS/Leap restore-shortcuts  # restore the macOS ⌃ shortcuts
+/Applications/Leap.app/Contents/MacOS/Leap restore-shortcuts  # restore the macOS ⌃ shortcuts and app Space switching
 /Applications/Leap.app/Contents/MacOS/Leap version
 ```
 

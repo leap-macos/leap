@@ -8,6 +8,7 @@ enum SpaceNavigator {
     }
 
     private static var pending: PendingMove?
+    private static let cursorRestoreDelay: TimeInterval = 0.15
 
     private static var settleTime: TimeInterval {
         DockGesture.requiresHIDPayload ? 0.4 : 0.25
@@ -25,6 +26,24 @@ enum SpaceNavigator {
     static func jump(toIndex target: Int) {
         guard let layout = SystemSpaces.currentLayout() else { return }
         go(to: target, on: layout)
+    }
+
+    static func jump(toIndex target: Int, on layout: SpaceLayout) {
+        guard let display = layout.displayIdentifier,
+              display != SystemSpaces.pointerDisplayIdentifier(),
+              let bounds = SystemSpaces.displayBounds(forIdentifier: display),
+              let pointer = CGEvent(source: nil)?.location
+        else {
+            go(to: target, on: layout)
+            return
+        }
+        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        CGWarpMouseCursorPosition(center)
+        go(to: target, on: layout)
+        DispatchQueue.main.asyncAfter(deadline: .now() + cursorRestoreDelay) {
+            guard CGEvent(source: nil)?.location == center else { return }
+            CGWarpMouseCursorPosition(pointer)
+        }
     }
 
     private static func go(to target: Int, on layout: SpaceLayout) {

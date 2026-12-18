@@ -24,6 +24,7 @@ struct SpaceLayout {
     let displayIdentifier: String?
 
     var position: String { "Space \(activeIndex + 1) of \(spaceIDs.count)" }
+    var activeSpaceID: UInt64 { spaceIDs[activeIndex] }
 }
 
 enum SystemSpaces {
@@ -41,6 +42,37 @@ enum SystemSpaces {
         }
         let active = activeSpaceID
         return displays.lazy.compactMap { layout(of: $0, activeSpaceID: active) }.first
+    }
+
+    static func allLayouts() -> [SpaceLayout] {
+        let displays = SLSCopyManagedDisplaySpaces(connection).takeRetainedValue() as? [[String: Any]] ?? []
+        return displays.compactMap { display in
+            guard let current = (display["Current Space"] as? [String: Any])?["id64"] as? NSNumber else { return nil }
+            return layout(of: display, activeSpaceID: current.uint64Value)
+        }
+    }
+
+    static func spaceIDs(forProcess pid: pid_t) -> Set<UInt64> {
+        let windows = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
+        let windowIDs = windows
+            .filter { $0[kCGWindowOwnerPID as String] as? pid_t == pid && $0[kCGWindowLayer as String] as? Int == 0 }
+            .compactMap { $0[kCGWindowNumber as String] as? UInt32 }
+        guard !windowIDs.isEmpty else { return [] }
+        let spaces = SLSCopySpacesForWindows(connection, allSpacesSelector, windowIDs as CFArray)
+            .takeRetainedValue() as? [NSNumber] ?? []
+        return Set(spaces.map(\.uint64Value))
+    }
+
+    static func displayBounds(forIdentifier identifier: String) -> CGRect? {
+        let screenNumberKey = NSDeviceDescriptionKey("NSScreenNumber")
+        for screen in NSScreen.screens {
+            guard let number = screen.deviceDescription[screenNumberKey] as? NSNumber,
+                  let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue(),
+                  CFUUIDCreateString(nil, uuid) as String == identifier
+            else { continue }
+            return CGDisplayBounds(number.uint32Value)
+        }
+        return nil
     }
 
     static func spaceHasWindows(_ spaceID: UInt64) -> Bool {
@@ -70,7 +102,7 @@ enum SystemSpaces {
                            displayIdentifier: display["Display Identifier"] as? String)
     }
 
-    private static func pointerDisplayIdentifier() -> String? {
+    static func pointerDisplayIdentifier() -> String? {
         let pointer = NSEvent.mouseLocation
         let screenNumberKey = NSDeviceDescriptionKey("NSScreenNumber")
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }),

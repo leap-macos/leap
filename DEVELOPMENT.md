@@ -111,9 +111,23 @@ requests from forks.
 
 | Secret | Required | Value |
 |---|---|---|
-| `TAP_TOKEN` | yes | Fine-grained personal access token limited to `blink-macos/homebrew-tap`, with **Contents: Read and write** |
+| `TAP_DEPLOY_KEY` | yes | Private half of the SSH deploy key that can write to `blink-macos/homebrew-tap` |
 | `SIGNING_CERTIFICATE_P12` | no | Base64 of the signing certificate exported as `.p12` |
 | `SIGNING_CERTIFICATE_PASSWORD` | with the above | Password chosen when exporting the `.p12` |
+
+The tap is updated over SSH with a deploy key: it never expires and can only write to
+the tap. Deploy keys must be allowed in the organization settings (Member privileges →
+Deploy keys). To replace the key:
+
+```sh
+ssh-keygen -t ed25519 -N "" -C "blink-macos/blink release workflow" -f tap_deploy_key
+gh repo deploy-key add tap_deploy_key.pub --allow-write \
+    --title "blink release workflow" -R blink-macos/homebrew-tap
+gh secret set TAP_DEPLOY_KEY -R blink-macos/blink < tap_deploy_key
+rm tap_deploy_key tap_deploy_key.pub
+```
+
+Then delete the old key with `gh repo deploy-key list` and `gh repo deploy-key delete`.
 
 Without the signing secrets the release is signed ad hoc, and every update makes users
 grant Accessibility again. With the Apple Development certificate the permission

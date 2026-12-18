@@ -22,9 +22,10 @@ quit_app() {
 
 ./scripts/build-app.sh --dev | grep '^signed with'
 
-RELEASE_WAS_RUNNING=false
+RELEASE_PATH=""
 if is_running "$RELEASE_ID"; then
-    RELEASE_WAS_RUNNING=true
+    RELEASE_PATH=$(lsappinfo info -only bundlepath "$(lsappinfo find "bundleid=$RELEASE_ID")" \
+        | sed -n 's/.*="\(.*\)"$/\1/p')
     echo "quitting installed Blink"
     quit_app "$RELEASE_ID"
 fi
@@ -33,12 +34,15 @@ quit_app "$DEV_ID"
 LOG_PID=""
 cleanup() {
     trap - EXIT INT TERM
+    set +e
     echo
     quit_app "$DEV_ID"
-    [ -n "$LOG_PID" ] && kill "$LOG_PID" 2>/dev/null
-    if [ "$RELEASE_WAS_RUNNING" = true ]; then
-        echo "reopening installed Blink"
-        open -b "$RELEASE_ID"
+    if [ -n "$LOG_PID" ]; then
+        kill "$LOG_PID" 2>/dev/null
+    fi
+    if [ -n "$RELEASE_PATH" ]; then
+        echo "reopening $RELEASE_PATH"
+        open "$RELEASE_PATH"
     fi
 }
 trap cleanup EXIT

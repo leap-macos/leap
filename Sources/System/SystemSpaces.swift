@@ -63,6 +63,13 @@ enum SystemSpaces {
         return Set(spaces.map(\.uint64Value))
     }
 
+    static func hasVisibleWindow(forProcess pid: pid_t) -> Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.contains {
+            $0[kCGWindowOwnerPID as String] as? pid_t == pid && $0[kCGWindowLayer as String] as? Int == 0
+        }
+    }
+
     static func displayBounds(forIdentifier identifier: String) -> CGRect? {
         let screenNumberKey = NSDeviceDescriptionKey("NSScreenNumber")
         for screen in NSScreen.screens {

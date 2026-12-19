@@ -19,10 +19,11 @@ enum AppSpaceJump {
     }
 
     private static func jump(to app: NSRunningApplication) {
-        let appSpaces = SystemSpaces.spaceIDs(forProcess: app.processIdentifier)
+        guard !SystemSpaces.hasVisibleWindow(forProcess: app.processIdentifier) else { return }
         let layouts = SystemSpaces.allLayouts()
+        let activeSpaces = Set(layouts.map(\.activeSpaceID))
+        let appSpaces = SystemSpaces.spaceIDs(forProcess: app.processIdentifier).subtracting(activeSpaces)
         guard !appSpaces.isEmpty,
-              !layouts.contains(where: { appSpaces.contains($0.activeSpaceID) }),
               let (layout, target) = nearestSpace(of: appSpaces, in: layouts)
         else { return }
         log("jumping to Space \(target + 1) for \(app.localizedName ?? "app")")

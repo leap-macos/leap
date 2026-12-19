@@ -49,45 +49,33 @@ there.
 
 | Path | Contents |
 |---|---|
-| `Sources/System/SystemSpaces.swift` | Space list, active Space, window lookup, macOS shortcut toggle |
+| `Sources/System/SystemSpaces.swift` | Space list, active Space, window lookup |
 | `Sources/System/DockGesture.swift` | Synthetic Dock swipe, including the macOS 27 HID payload |
 | `Sources/Switching/SpaceNavigator.swift` | Switch logic and the empty-Space activation guard |
 | `Sources/Switching/Engine.swift` | Keyboard shortcuts and trackpad swipe interception |
-| `Sources/Switching/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
-| `Sources/App/Watchdog.swift` | Helper process that restores the macOS state if Leap dies |
-| `Sources/System/AppFollowRule.swift` | Session override of the macOS "switch to a Space with open windows" rule |
 | `Sources/UI/SpringIcon.swift` | Menu bar spring icon |
-| `Sources/App/AppDelegate.swift` | App lifecycle, menu bar, windows, relaunch after permission |
+| `Sources/Switching/AppSpaceJump.swift` | Instant jump to the Space of an app that was just activated |
+| `Sources/App/AppDelegate.swift` | App lifecycle, menu bar, windows |
 | `Sources/UI/Views.swift`, `Sources/App/AppState.swift`, `Sources/App/Preferences.swift` | Settings and onboarding UI, live state, stored settings |
 | `Sources/App/Updates.swift` | Sparkle updater: automatic checks and Check for Updates… |
 | `assets/AppIcon.icon` | Icon Composer document with light, dark and tinted appearances |
 | `scripts/` | Build, DMG and cask scripts, Info.plist and cask templates |
 
-Leap only turns off the macOS ⌃ ← / → and ⌃ 1 … 9 shortcuts (symbolic hot keys 79,
-81 and 118–126) in the running session, and only while the matching Leap shortcut is
-on with ⌃ selected. It saves each shortcut's state first and restores it on pause,
-another modifier choice, quit or a termination signal. `restore-shortcuts` reapplies
-the states saved in the macOS keyboard settings.
+Leap never changes macOS state, not even for the running session: no symbolic hot
+keys, no workspace preferences, no defaults of other apps. It only reads system state
+and posts synthetic events, so a crash or force quit leaves nothing behind. This is
+why it has no ⌃-only modifier: that would require turning off the macOS ⌃ ← / → and
+⌃ 1 … 9 shortcuts.
 
 For app switching, the Dock itself starts an animated Space switch when an activated
-app's windows are on another Space. Reacting to `didActivateApplicationNotification` is
-a race the Dock sometimes wins, so Leap removes the trigger instead: while app switching
-is on, it calls `SLSSessionSetCurrentSessionWorkspacePreferences` with
-`WorkspaceSwitchOnAppActivation = false`, the same call System Settings makes for "When
-switching to an application, switch to a Space with open windows". It changes only the
-running session, not `AppleSpacesSwitchOnActivate`. With the rule off, macOS never
-changes Space on activation, full-screen Spaces included, and Leap jumps on its own in
-about 40 ms. Leap restores the saved setting on pause, quit, a termination signal, at
-launch and with `restore-shortcuts`, and turns the rule off again when System Settings
-posts `com.apple.AppleSpacesSwitchOnActivate` while it runs. When the app's Space is on a
-display other than the pointer's, Leap moves the pointer there for 150 ms, because the
-Dock applies the gesture to the display under the pointer.
-
-Both overrides live only in the WindowServer session, so a crash or force quit would
-leave them off. At launch Leap starts `Leap watchdog <pid>`, a copy of its own binary
-that waits for that process to exit for any reason and then restores the ⌃ shortcuts
-and the app rule from the saved settings, unless another Leap instance (for example
-after an update) is already running.
+app's windows are on another Space, and reacting to
+`didActivateApplicationNotification` is a race the Dock sometimes wins. Leap therefore
+only jumps when the user has turned off "When switching to an application, switch to a
+Space with open windows" (`AppleSpacesSwitchOnActivate`, read and never written). With
+the rule off, macOS never changes Space on activation, full-screen Spaces included, and
+Leap jumps on its own. When the app's Space is on a display other than the pointer's,
+Leap moves the pointer there for 150 ms, because the Dock applies the gesture to the
+display under the pointer.
 
 ## Signing
 
@@ -187,8 +175,7 @@ without the certificate; CI signs with it on pushes to `main` so problems show u
 before a release.
 
 The certificate only exists in the secrets. If it is lost or replaced, every user has
-to grant Accessibility once more; Leap clears its own stale entry, so they only need
-to turn it back on. To create a new one:
+to remove the outdated Accessibility entry and grant it once more. To create a new one:
 
 ```sh
 cat > cert.cnf <<'CONF'

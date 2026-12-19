@@ -5,14 +5,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private var onboardingWindow: NSWindow?
-    private var signalSources: [DispatchSourceSignal] = []
     private let state = AppState.shared
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         EmptySpaceGuard.install()
         AppSpaceJump.install()
-        Watchdog.start()
-        installSignalHandlers()
         observeChanges()
         updateStatusItem()
         Updates.shared.start()
@@ -20,10 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if AXIsProcessTrusted() {
             Engine.update()
-            if CommandLine.arguments.contains("--show-settings") { showSettings() }
         } else {
             log("Accessibility permission missing; showing onboarding")
-            removeStaleAccessibilityEntry()
             showOnboarding()
             waitForAccessibility()
         }
@@ -34,15 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return false
     }
 
-    func applicationWillTerminate(_ notification: Notification) {
-        Engine.stop()
-    }
-
     private func observeChanges() {
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Engine.update()
+            self?.state.refresh()
             self?.updateStatusItem()
         }
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -51,22 +43,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.state.refresh()
             self?.updateStatusItem()
         }
-        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            guard EmptySpaceGuard.appHasVisibleWindows() else { return }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
             self?.state.refresh()
         }
-    }
-
-    private func installSignalHandlers() {
-        for signalNumber in [SIGTERM, SIGINT, SIGHUP] {
-            signal(signalNumber, SIG_IGN)
-            let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .main)
-            source.setEventHandler {
-                Engine.stop()
-                exit(0)
-            }
-            source.resume()
-            signalSources.append(source)
+        DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.AppleSpacesSwitchOnActivate"), object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.state.refresh()
         }
     }
 
@@ -74,33 +59,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
             guard AXIsProcessTrusted() else { return }
             timer.invalidate()
-            log("Accessibility permission granted; relaunching")
-            self?.relaunch()
-        }
-    }
-
-    private func removeStaleAccessibilityEntry() {
-        guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
-        let reset = Process()
-        reset.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
-        reset.arguments = ["reset", "Accessibility", bundleIdentifier]
-        reset.standardOutput = FileHandle.nullDevice
-        reset.standardError = FileHandle.nullDevice
-        do {
-            try reset.run()
-            reset.waitUntilExit()
-        } catch {
-            log("could not reset the Accessibility entry: \(error.localizedDescription)")
-        }
-    }
-
-    private func relaunch() {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        configuration.arguments = ["--show-settings"]
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
-            if let error { log("could not relaunch: \(error.localizedDescription)") }
-            DispatchQueue.main.async { exit(0) }
+            log("Accessibility permission granted")
+            Engine.update()
+            self?.updateStatusItem()
+            self?.onboardingWindow?.close()
+            self?.showSettings()
         }
     }
 

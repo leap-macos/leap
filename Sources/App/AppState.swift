@@ -8,6 +8,7 @@ final class AppState: ObservableObject {
     @Published private(set) var spaceText = ""
     @Published private(set) var loginItemStatus = SMAppService.mainApp.status
     @Published private(set) var shortcutUnavailable = false
+    @Published private(set) var systemSwitchesOnActivation = AppSpaceJump.systemSwitchesOnActivation
 
     var openAtLogin: Bool { loginItemStatus == .enabled }
 
@@ -16,6 +17,7 @@ final class AppState: ObservableObject {
         spaceText = currentSpaceText()
         loginItemStatus = SMAppService.mainApp.status
         shortcutUnavailable = HotKeys.registrationFailed
+        systemSwitchesOnActivation = AppSpaceJump.systemSwitchesOnActivation
     }
 
     func setOpenAtLogin(_ enabled: Bool) {
@@ -38,6 +40,11 @@ final class AppState: ObservableObject {
 
     func openAccessibilitySettings() {
         let pane = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        if let url = URL(string: pane) { NSWorkspace.shared.open(url) }
+    }
+
+    func openDesktopSettings() {
+        let pane = "x-apple.systempreferences:com.apple.Desktop-Settings.extension"
         if let url = URL(string: pane) { NSWorkspace.shared.open(url) }
     }
 

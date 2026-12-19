@@ -12,19 +12,12 @@ func log(_ message: String) {
 enum Engine {
     static func update() {
         let running = AXIsProcessTrusted() && Preferences.enabled
-        let spaces = running && Preferences.spacesEnabled
         HotKeys.apply(HotKeys.Configuration(
             modifiers: Preferences.shortcutModifiers,
-            arrows: spaces && Preferences.shortcutEnabled,
-            numbers: spaces && Preferences.desktopNumbersEnabled))
-        SwipeInterceptor.setActive(spaces && Preferences.swipeEnabled)
+            arrows: running && Preferences.shortcutEnabled,
+            numbers: running && Preferences.desktopNumbersEnabled))
+        SwipeInterceptor.setActive(running && Preferences.swipeEnabled)
         AppSpaceJump.isActive = running && Preferences.appsEnabled
-    }
-
-    static func stop() {
-        HotKeys.apply(.off)
-        SwipeInterceptor.setActive(false)
-        AppSpaceJump.isActive = false
     }
 }
 
@@ -34,7 +27,7 @@ enum HotKeys {
         var arrows: Bool
         var numbers: Bool
 
-        static let off = Configuration(modifiers: .control, arrows: false, numbers: false)
+        static let off = Configuration(modifiers: .controlOption, arrows: false, numbers: false)
     }
 
     private(set) static var registrationFailed = false
@@ -53,7 +46,6 @@ enum HotKeys {
         installHandlerIfNeeded()
         unregisterAll()
         active = configuration
-        SystemShortcuts.suppress(systemShortcutsReplaced(by: configuration))
         if configuration.arrows {
             register(kVK_LeftArrow, id: leftID, modifiers: configuration.modifiers)
             register(kVK_RightArrow, id: rightID, modifiers: configuration.modifiers)
@@ -63,14 +55,6 @@ enum HotKeys {
                 register(key, id: firstDesktopID + UInt32(offset), modifiers: configuration.modifiers)
             }
         }
-    }
-
-    private static func systemShortcutsReplaced(by configuration: Configuration) -> Set<Int32> {
-        guard configuration.modifiers.replacesSystemShortcut else { return [] }
-        var hotKeys: Set<Int32> = []
-        if configuration.arrows { hotKeys.formUnion(SystemShortcuts.spaceArrows) }
-        if configuration.numbers { hotKeys.formUnion(SystemShortcuts.desktopNumbers) }
-        return hotKeys
     }
 
     private static func register(_ key: Int, id: UInt32, modifiers: ShortcutModifiers) {

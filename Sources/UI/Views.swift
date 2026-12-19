@@ -5,18 +5,12 @@ extension Color {
 }
 
 struct AppIconView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @State private var refreshes = 0
     let size: CGFloat
 
     var body: some View {
-        Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
+        Image(nsImage: NSApp.applicationIconImage)
             .resizable()
             .frame(width: size, height: size)
-            .id("\(colorScheme)-\(refreshes)")
-            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-                refreshes += 1
-            }
     }
 }
 
@@ -108,42 +102,34 @@ struct GeneralSettingsView: View {
 
 struct SwitchingSettingsView: View {
     @ObservedObject var state = AppState.shared
-    @AppStorage(Preferences.Key.spacesEnabled) private var spacesEnabled = true
     @AppStorage(Preferences.Key.appsEnabled) private var appsEnabled = true
     @AppStorage(Preferences.Key.shortcutEnabled) private var arrowsEnabled = true
     @AppStorage(Preferences.Key.desktopNumbersEnabled) private var numbersEnabled = false
-    @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.control
+    @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.controlOption
     @AppStorage(Preferences.Key.swipeEnabled) private var swipeEnabled = true
 
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: $spacesEnabled) {
-                    Text("Switch Spaces instantly")
-                    Text("Replaces the slide when you move between Spaces.")
+                Toggle(isOn: $arrowsEnabled) {
+                    Text("Arrow keys")
+                    Text("\(modifiers.symbols) ← / → moves one Space left or right.")
                 }
-                Group {
-                    Toggle(isOn: $arrowsEnabled) {
-                        Text("Arrow keys")
-                        Text("\(modifiers.symbols) ← / → moves one Space left or right.")
-                    }
-                    Toggle(isOn: $numbersEnabled) {
-                        Text("Number keys")
-                        Text("\(modifiers.symbols) 1 … 9 goes straight to that Space.")
-                    }
-                    Picker("Modifier keys", selection: $modifiers) {
-                        ForEach(ShortcutModifiers.allCases) { option in
-                            Text(option.symbols).tag(option)
-                        }
-                    }
-                    .disabled(!arrowsEnabled && !numbersEnabled)
-                    Toggle(isOn: $swipeEnabled) {
-                        Text("Three-finger swipe")
-                        Text("Horizontal swipes use Leap. Mission Control and App Exposé are untouched.")
+                Toggle(isOn: $numbersEnabled) {
+                    Text("Number keys")
+                    Text("\(modifiers.symbols) 1 … 9 goes straight to that Space.")
+                }
+                Picker("Modifier keys", selection: $modifiers) {
+                    ForEach(ShortcutModifiers.allCases) { option in
+                        Text(option.symbols).tag(option)
                     }
                 }
-                .disabled(!spacesEnabled)
-                if spacesEnabled && state.shortcutUnavailable {
+                .disabled(!arrowsEnabled && !numbersEnabled)
+                Toggle(isOn: $swipeEnabled) {
+                    Text("Three-finger swipe")
+                    Text("Horizontal swipes use Leap. Mission Control and App Exposé are untouched.")
+                }
+                if state.shortcutUnavailable {
                     Label("Some \(modifiers.symbols) shortcuts are already used by another app. Choose different modifier keys.",
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(Color.orange)
@@ -151,18 +137,31 @@ struct SwitchingSettingsView: View {
             } header: {
                 Text("Spaces")
             } footer: {
-                Text(modifiers.replacesSystemShortcut
-                     ? "While Leap runs, it replaces the matching animated macOS ⌃ shortcuts and restores them as they were when you pause or quit."
-                     : "The macOS ⌃ shortcuts keep their animated behavior.")
+                Text("Leap never changes macOS settings. The macOS ⌃ shortcuts keep working as usual.")
                     .foregroundStyle(.secondary)
             }
             Section {
-                Toggle(isOn: $appsEnabled) {
+                Toggle(isOn: Binding(
+                    get: { appsEnabled && !state.systemSwitchesOnActivation },
+                    set: { appsEnabled = $0 }
+                )) {
                     Text("Jump to an app's Space instantly")
                     Text("When you switch to an app on another Space with ⌘ Tab, the Dock or any app switcher.")
                 }
+                .disabled(state.systemSwitchesOnActivation)
+                if state.systemSwitchesOnActivation {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Available when \"When switching to an application, switch to a Space with open windows\" is off in System Settings › Desktop & Dock.",
+                              systemImage: "info.circle.fill")
+                            .foregroundStyle(.secondary)
+                        Button("Open Desktop & Dock…") { state.openDesktopSettings() }
+                    }
+                }
             } header: {
                 Text("Apps")
+            } footer: {
+                Text("With that macOS setting off, switching to an app only changes Space while Leap runs.")
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -180,8 +179,6 @@ struct PermissionsSettingsView: View {
                 AccessibilityStatusRow(state: state)
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("After you allow Leap, it restarts on its own to apply the permission.")
-                        .foregroundStyle(.secondary)
                     Button("Open Privacy & Security…") { state.openAccessibilitySettings() }
                 }
             }
@@ -218,7 +215,7 @@ struct OnboardingView: View {
             AppIconView(size: 96)
             Text("Welcome to Leap")
                 .font(.largeTitle.bold())
-            Text("Switch Spaces instantly with Control ← / → and a three-finger swipe, and jump straight to apps on other Spaces.")
+            Text("Switch Spaces instantly with Control-Option ← / → and a three-finger swipe.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
@@ -226,9 +223,7 @@ struct OnboardingView: View {
                 AccessibilityStatusRow(state: state)
                 Divider()
                 Label("Click Allow, then turn on Leap in Privacy & Security › Accessibility.", systemImage: "1.circle.fill")
-                Label("Leap restarts on its own and starts working.", systemImage: "2.circle.fill")
-                Label("Until then, your Control ← / → shortcuts work as usual.", systemImage: "info.circle.fill")
-                    .foregroundStyle(.secondary)
+                Label("Leap starts working right away.", systemImage: "2.circle.fill")
             }
             .padding(16)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))

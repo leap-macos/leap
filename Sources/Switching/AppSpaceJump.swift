@@ -1,16 +1,20 @@
 import Cocoa
 
 enum AppSpaceJump {
-    static var isActive = false {
-        didSet { AppFollowRule.setOverridden(isActive) }
+    static var isActive = false
+
+    static var systemSwitchesOnActivation: Bool {
+        let key = "AppleSpacesSwitchOnActivate" as CFString
+        CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
+        return CFPreferencesCopyAppValue(key, kCFPreferencesAnyApplication) as? Bool ?? true
     }
 
     static func install() {
-        AppFollowRule.restore()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
         ) { note in
             guard isActive,
+                  !systemSwitchesOnActivation,
                   let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
                   app.processIdentifier != getpid()
             else { return }

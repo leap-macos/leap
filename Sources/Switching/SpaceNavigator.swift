@@ -77,7 +77,7 @@ enum EmptySpaceGuard {
         }
     }
 
-    static func appHasVisibleWindows() -> Bool {
+    private static func appHasVisibleWindows() -> Bool {
         NSApp.windows.contains { $0.isVisible && $0.styleMask.contains(.titled) }
     }
 }

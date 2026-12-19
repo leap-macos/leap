@@ -12,12 +12,6 @@ private func SLSCopyManagedDisplaySpaces(_ connection: UInt32) -> Unmanaged<CFAr
 @_silgen_name("SLSCopySpacesForWindows")
 private func SLSCopySpacesForWindows(_ connection: UInt32, _ selector: Int32, _ windowIDs: CFArray) -> Unmanaged<CFArray>
 
-@_silgen_name("SLSSetSymbolicHotKeyEnabled")
-private func SLSSetSymbolicHotKeyEnabled(_ hotKey: Int32, _ enabled: Bool) -> Int32
-
-@_silgen_name("SLSIsSymbolicHotKeyEnabled")
-private func SLSIsSymbolicHotKeyEnabled(_ hotKey: Int32) -> Bool
-
 struct SpaceLayout {
     let spaceIDs: [UInt64]
     let activeIndex: Int
@@ -117,33 +111,5 @@ enum SystemSpaces {
               let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue()
         else { return nil }
         return CFUUIDCreateString(nil, uuid) as String
-    }
-}
-
-enum SystemShortcuts {
-    static let spaceArrows: Set<Int32> = [79, 81]
-    static let desktopNumbers: Set<Int32> = Set(118...126)
-
-    private static var savedStates: [Int32: Bool] = [:]
-
-    static func suppress(_ hotKeys: Set<Int32>) {
-        for (hotKey, enabled) in savedStates where !hotKeys.contains(hotKey) {
-            _ = SLSSetSymbolicHotKeyEnabled(hotKey, enabled)
-            savedStates[hotKey] = nil
-        }
-        for hotKey in hotKeys where savedStates[hotKey] == nil {
-            savedStates[hotKey] = SLSIsSymbolicHotKeyEnabled(hotKey)
-            _ = SLSSetSymbolicHotKeyEnabled(hotKey, false)
-        }
-    }
-
-    static func restoreFromPreferences() {
-        let saved = UserDefaults(suiteName: "com.apple.symbolichotkeys")?
-            .dictionary(forKey: "AppleSymbolicHotKeys") ?? [:]
-        for hotKey in spaceArrows.union(desktopNumbers) {
-            let entry = saved[String(hotKey)] as? [String: Any]
-            let enabled = entry?["enabled"] as? Bool ?? spaceArrows.contains(hotKey)
-            _ = SLSSetSymbolicHotKeyEnabled(hotKey, enabled)
-        }
     }
 }

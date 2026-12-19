@@ -2,7 +2,6 @@ import Foundation
 import Carbon.HIToolbox
 
 enum ShortcutModifiers: String, CaseIterable, Identifiable {
-    case control
     case controlOption
     case controlCommand
     case optionCommand
@@ -12,7 +11,6 @@ enum ShortcutModifiers: String, CaseIterable, Identifiable {
 
     var symbols: String {
         switch self {
-        case .control: return "⌃"
         case .controlOption: return "⌃⌥"
         case .controlCommand: return "⌃⌘"
         case .optionCommand: return "⌥⌘"
@@ -22,21 +20,17 @@ enum ShortcutModifiers: String, CaseIterable, Identifiable {
 
     var carbonFlags: UInt32 {
         switch self {
-        case .control: return UInt32(controlKey)
         case .controlOption: return UInt32(controlKey | optionKey)
         case .controlCommand: return UInt32(controlKey | cmdKey)
         case .optionCommand: return UInt32(optionKey | cmdKey)
         case .controlShift: return UInt32(controlKey | shiftKey)
         }
     }
-
-    var replacesSystemShortcut: Bool { self == .control }
 }
 
 enum Preferences {
     enum Key {
         static let enabled = "enabled"
-        static let spacesEnabled = "spacesEnabled"
         static let appsEnabled = "appsEnabled"
         static let desktopNumbersEnabled = "desktopNumbersEnabled"
         static let shortcutEnabled = "shortcutEnabled"
@@ -44,7 +38,6 @@ enum Preferences {
         static let showMenuBarIcon = "showMenuBarIcon"
         static let showSpaceNumber = "showSpaceNumber"
         static let shortcutModifiers = "shortcutModifiers"
-        static let removedSwitchSpeed = "switchSpeed"
     }
 
     static let defaults = UserDefaults.standard
@@ -52,16 +45,14 @@ enum Preferences {
     static func registerDefaults() {
         defaults.register(defaults: [
             Key.enabled: true,
-            Key.spacesEnabled: true,
             Key.appsEnabled: true,
             Key.desktopNumbersEnabled: false,
             Key.shortcutEnabled: true,
             Key.swipeEnabled: true,
             Key.showMenuBarIcon: true,
             Key.showSpaceNumber: true,
-            Key.shortcutModifiers: ShortcutModifiers.control.rawValue,
+            Key.shortcutModifiers: ShortcutModifiers.controlOption.rawValue,
         ])
-        defaults.removeObject(forKey: Key.removedSwitchSpeed)
     }
 
     static var enabled: Bool {
@@ -69,7 +60,6 @@ enum Preferences {
         set { defaults.set(newValue, forKey: Key.enabled) }
     }
 
-    static var spacesEnabled: Bool { defaults.bool(forKey: Key.spacesEnabled) }
     static var appsEnabled: Bool { defaults.bool(forKey: Key.appsEnabled) }
     static var desktopNumbersEnabled: Bool { defaults.bool(forKey: Key.desktopNumbersEnabled) }
     static var shortcutEnabled: Bool { defaults.bool(forKey: Key.shortcutEnabled) }
@@ -78,7 +68,6 @@ enum Preferences {
     static var showSpaceNumber: Bool { defaults.bool(forKey: Key.showSpaceNumber) }
 
     static var shortcutModifiers: ShortcutModifiers {
-        ShortcutModifiers(rawValue: defaults.string(forKey: Key.shortcutModifiers) ?? "") ?? .control
+        ShortcutModifiers(rawValue: defaults.string(forKey: Key.shortcutModifiers) ?? "") ?? .controlOption
     }
-
 }

@@ -114,7 +114,6 @@ struct SwitchingSettingsView: View {
     @AppStorage(Preferences.Key.desktopNumbersEnabled) private var numbersEnabled = false
     @AppStorage(Preferences.Key.shortcutModifiers) private var modifiers = ShortcutModifiers.control
     @AppStorage(Preferences.Key.swipeEnabled) private var swipeEnabled = true
-    @AppStorage(Preferences.Key.switchSpeed) private var switchSpeed = 0.0
 
     var body: some View {
         Form {
@@ -164,20 +163,6 @@ struct SwitchingSettingsView: View {
                 }
             } header: {
                 Text("Apps")
-            }
-            Section {
-                Slider(value: $switchSpeed, in: 0...1) {
-                    Text("Speed")
-                } minimumValueLabel: {
-                    Text("Instant")
-                } maximumValueLabel: {
-                    Text("Slower")
-                }
-            } header: {
-                Text("Switch Speed")
-            } footer: {
-                Text("Applies to Spaces and apps. Experimental: slower settings let macOS draw part of the slide; very low values may not switch at all.")
-                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

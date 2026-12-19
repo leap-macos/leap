@@ -13,7 +13,6 @@ enum Engine {
     static func update() {
         let running = AXIsProcessTrusted() && Preferences.enabled
         let spaces = running && Preferences.spacesEnabled
-        DockGesture.velocityScale = Preferences.velocityScale
         HotKeys.apply(HotKeys.Configuration(
             modifiers: Preferences.shortcutModifiers,
             arrows: spaces && Preferences.shortcutEnabled,

@@ -11,7 +11,6 @@ enum DockGesture {
     static let eventTag: Int64 = 0x424C_4E4B
     static let gestureEventType: Int64 = 29
     static let dockControlEventType: Int64 = 30
-    static var velocityScale = 1.0
 
     static let typeField = field(55)
     static let hidTypeField = field(110)
@@ -58,7 +57,7 @@ enum DockGesture {
 
     private static func legacyEvents(right: Bool) -> [CGEvent] {
         let sign: Double = right ? 1 : -1
-        let velocity = legacyVelocity * velocityScale * sign
+        let velocity = legacyVelocity * sign
         return phases.compactMap { phase in
             guard let event = makeSwipe(phase: phase, progress: restingProgress * sign) else { return nil }
             event.setDoubleValueField(velocityXField, value: velocity)
@@ -73,7 +72,7 @@ enum DockGesture {
         return phases.compactMap { phase in
             let isFinal = phase == .ended
             let progress = (isFinal ? finalPayloadProgress : restingProgress) * sign
-            let velocity = isFinal ? payloadVelocity * velocityScale * sign : 0
+            let velocity = isFinal ? payloadVelocity * sign : 0
             guard let base = makeSwipe(phase: phase, progress: progress) else { return nil }
             base.setDoubleValueField(positionXField, value: swipePositionX)
             base.setDoubleValueField(velocityXField, value: velocity)

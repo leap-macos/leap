@@ -20,7 +20,6 @@ Requires an Apple Silicon Mac with macOS 26.6 or later.
   open windows" behavior and restores it when paused or quit; your setting is never
   changed.
 - Space switching and app switching can be turned on and off separately.
-- **Switch speed** (experimental): from instant to a short slide, for both.
 - **Settings window**, optional menu bar icon with the current Space number, and Open
   at Login.
 

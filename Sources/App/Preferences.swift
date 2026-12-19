@@ -44,7 +44,7 @@ enum Preferences {
         static let showMenuBarIcon = "showMenuBarIcon"
         static let showSpaceNumber = "showSpaceNumber"
         static let shortcutModifiers = "shortcutModifiers"
-        static let switchSpeed = "switchSpeed"
+        static let removedSwitchSpeed = "switchSpeed"
     }
 
     static let defaults = UserDefaults.standard
@@ -60,8 +60,8 @@ enum Preferences {
             Key.showMenuBarIcon: true,
             Key.showSpaceNumber: true,
             Key.shortcutModifiers: ShortcutModifiers.control.rawValue,
-            Key.switchSpeed: 0.0,
         ])
+        defaults.removeObject(forKey: Key.removedSwitchSpeed)
     }
 
     static var enabled: Bool {
@@ -81,7 +81,4 @@ enum Preferences {
         ShortcutModifiers(rawValue: defaults.string(forKey: Key.shortcutModifiers) ?? "") ?? .control
     }
 
-    static var switchSpeed: Double { defaults.double(forKey: Key.switchSpeed) }
-
-    static var velocityScale: Double { pow(0.02, min(max(switchSpeed, 0), 1)) }
 }

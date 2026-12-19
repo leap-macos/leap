@@ -1,1 +1,1 @@
-let leapVersion = "0.5.1"
+let leapVersion = "0.6.0"
